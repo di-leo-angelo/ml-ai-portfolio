@@ -31,6 +31,14 @@ python tools/prep_labels.py
 2. One screen = one model answer to the question shown. The reference
    answer is collapsed by default - score the model answer on its own
    merits first; expand the reference if you want to check a claim.
+   Math answers arrive as raw LaTeX (that is what the judge scored);
+   the header **Math: ON/OFF** button (default ON) renders the LaTeX
+   via KaTeX (CDN) for readability. Genuinely broken LaTeX stays
+   visibly broken in both views, and non-LaTeX defects (a leaked
+   `
+</think>` block, a "We need answer user:" preamble) are visible in both
+   views. Score `format` on what the model actually produced - toggle
+   OFF to see exactly what the judge saw.
 3. Score each item:
 
    | Key / control | Action |
@@ -54,10 +62,14 @@ python tools/prep_labels.py
 ## Label format (PLAN section 3.4)
 
 ```json
-{"task_id": "p1_0036", "condition": "lora",
+{"task_id": "p1_9999", "condition": "lora",
  "scores": {"correctness": 4, "format": 5, "completeness": 4},
  "pass": true, "notes": "", "annotator": "self"}
 ```
+
+The `task_id` above is fictitious; the block only illustrates the file
+format. Do not let example scores anchor you - every item is scored
+from the rubric alone.
 
 Deviation from the PLAN example, intentional: the dogfood judge scores
 exactly three dimensions (correctness / format / completeness - the P1

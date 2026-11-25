@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Tutor answer labeling</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
   :root { --ok:#2e7d32; --part:#f9a825; --none:#cfd8dc; --ink:#202124; --mut:#5f6368; }
   * { box-sizing: border-box; }
@@ -33,6 +36,7 @@
              letter-spacing: .04em; color: var(--mut); }
   .qa { white-space: pre-wrap; line-height: 1.45; }
   .ans { line-height: 1.5; white-space: pre-wrap; }
+  .ans .katex-display, .qa .katex-display { margin: 8px 0; overflow-x: auto; }
   details { margin: 10px 0; }
   summary { cursor: pointer; color: #174ea6; font-size: 14px; padding: 4px 0; }
   .trunc { color: var(--mut); font-size: 12.5px; margin-top: 4px; }
@@ -67,6 +71,7 @@
     <button id="restore">Restore…</button>
     <input type="file" id="restorefile" accept=".json,application/json" hidden>
     <button id="reset" style="color:#a50e0e">Reset</button>
+    <button id="mathbtn" title="Render the LaTeX for readability (the judge scored the raw text — toggle off to see exactly what it saw)">Math: ON</button>
   </header>
 
   <div class="dots" id="dots"></div>
@@ -103,7 +108,10 @@
       <button id="nextbig" style="font-size:15px;padding:8px 22px">Next &#9654; <kbd>Enter</kbd></button>
     </div>
     <div class="hint">Keys: <kbd>1</kbd>–<kbd>5</kbd> rate the next unrated dimension &nbsp;·&nbsp;
-      <kbd>Y</kbd>/<kbd>N</kbd> pass yes/no &nbsp;·&nbsp; <kbd>←</kbd>/<kbd>→</kbd> navigate.</div>
+      <kbd>Y</kbd>/<kbd>N</kbd> pass yes/no &nbsp;·&nbsp; <kbd>←</kbd>/<kbd>→</kbd> navigate &nbsp;·&nbsp;
+      <strong>Math: ON/OFF</strong> renders the LaTeX for readability (the judge scored the raw
+      text — toggle off to see exactly what it saw). If math is not rendering, the page is offline
+      (KaTeX loads from a CDN) — the raw text below is still the source of truth.</div>
   </div>
 </div>
 
@@ -133,7 +141,7 @@ function storageWarning() {
     "Use 'Backup progress' after every batch and 'Restore' at the start of a session.";
   document.querySelector(".wrap").prepend(el);
 }
-function fresh() { return { scores: {}, pass: {}, notes: {}, index: 0, auto: true }; }
+function fresh() { return { scores: {}, pass: {}, notes: {}, index: 0, auto: true, math: true }; }
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -159,6 +167,27 @@ const nPart = (i) => {
   return Object.keys(s).length + (state.pass[keyOf(i)] !== undefined ? 1 : 0);
 };
 const isPart = (i) => !isDone(i) && nPart(i) > 0;
+
+const mathOn = () => state.math !== false;
+function renderMath() {
+  // Readability only: the judge scored the raw text. Genuinely broken
+  // LaTeX stays visibly broken (throwOnError: false); no single-$
+  // delimiters so plain-text dollar amounts are not eaten.
+  if (!mathOn() || typeof renderMathInElement !== "function") return;
+  const opts = {
+    delimiters: [
+      { left: "\\[", right: "\\]", display: true },
+      { left: "$$", right: "$$", display: true },
+      { left: "\\(", right: "\\)", display: false },
+    ],
+    throwOnError: false,
+  };
+  ["bans", "bref", "bq"].forEach((id) =>
+    renderMathInElement(document.getElementById(id), opts));
+}
+function updateMathBtn() {
+  document.getElementById("mathbtn").textContent = "Math: " + (mathOn() ? "ON" : "OFF");
+}
 
 function renderBar() {
   let done = 0, part = 0;
@@ -231,7 +260,7 @@ function render() {
   notes.oninput = () => { state.notes[k] = notes.value; save(); };
   document.getElementById("autoadv").checked = state.auto !== false;
   document.getElementById("prev").disabled = i === 0;
-  renderBar(); renderDots();
+  renderBar(); renderDots(); updateMathBtn(); renderMath();
 }
 function maybeAdvance() {
   if (state.auto !== false && isDone(state.index) && state.index < N - 1) {
@@ -246,6 +275,10 @@ document.getElementById("nextbig").addEventListener("click", () => go(1));
 document.getElementById("autoadv").addEventListener("change", (e) => {
   state.auto = e.target.checked; save();
 });
+document.getElementById("mathbtn").addEventListener("click", () => {
+  state.math = !mathOn(); save(); render();
+});
+window.addEventListener("load", () => { updateMathBtn(); renderMath(); });
 document.getElementById("reset").addEventListener("click", () => {
   if (confirm("Erase ALL progress in this browser for this label set?")) {
     state = fresh(); save(); render();
