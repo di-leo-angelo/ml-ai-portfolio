@@ -676,6 +676,37 @@ structurally 0.0 (it was 0.0 on the baseline run), so a positive
 floor would fail every run; the absolute-level floor is kept at
 full-run scale instead (`gate.toml`, ci_low_min = 0.30).
 
+**Status (2026-12-01, M4 run):** the calibration run landed on the
+120-item seed-1337 reference set - 114 rows labeled by the OpenCode
+assistant (`work`/`chat`, a different model than both judge and
+subject) with the section 3.4 anchors, plus the 6 user spot-check
+labels recovered from the labeling UI's localStorage, which take
+precedence for those items (annotators `model:work:chat` / `self`).
+All 120 rows joined to the 255 dogfood judge rows, 0 unmatched.
+Verdict: **no dimension is gate-worthy** - completeness Spearman
+0.247, bias +0.592 [0.350, 0.858]; correctness 0.385, +0.300
+[0.183, 0.433]; format 0.400, +1.242 [1.075, 1.408]; strict kappa
+0.139 / 0.186 / -0.036. Root cause is the section 11
+judge-saturation risk, not labeler error: the judge only ever
+scored 3-5 across all 255 rows (correctness 222/255 at 5, mean
+4.85; format mean 4.64; completeness mean 4.73), so the reference
+set's defective tail (9% scored correctness <= 3, 28% scored
+completeness <= 3 - leaked think with no stated final answer, cut-off
+finals, wrong math) collapsed to judge 4-5 on 29 of those 34
+completeness items, and the correlations are attenuated by the
+judge's ceiling compression (low judge variance -> low Spearman even
+with rough agreement). The 6 user labels point the same way: the
+largest single-item divergence is p1_0036, where the user scored
+correctness 2 (wrong final: (x^3-4)/x^3 != (x^2-2)/x^2) and the
+judge scored 5/5/5. Consequence, per the section 5 rule: `check`
+stays `false` on all judge dimensions in `configs/gate.toml` and
+`configs/ci_smoke_gate.toml` - the exact-match pass rate remains the
+only enforceable CI signal, and judge metrics are report-only until a
+judge/rubric combination clears the rule. Outputs:
+`reports/calibration/qwen-qlora-dogfood/{agreement.json, report.md}`
+(force-added); labels live in `data/human_labels/` (gitignored). No
+code changes.
+
 ## 11. Risks & mitigations
 
 | Risk | Mitigation |

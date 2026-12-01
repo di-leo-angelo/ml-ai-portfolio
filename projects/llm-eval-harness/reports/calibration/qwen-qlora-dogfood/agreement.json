@@ -1,0 +1,239 @@
+{
+  "run": "qwen-qlora-dogfood",
+  "ts": "2026-12-01T19:01:07.704279+00:00",
+  "labels_path": "C:\\Users\\Angelo\\Documents\\GitHub\\ml-ai-portfolio\\projects\\llm-eval-harness\\data\\human_labels\\tutor_labels.jsonl",
+  "annotators": [
+    "model:work:chat",
+    "self"
+  ],
+  "judge_model": "Qwen/Qwen3-32B-AWQ",
+  "rubric_version": "custom",
+  "schema": 1,
+  "labels_total": 120,
+  "joined": 120,
+  "labels_unmatched": 0,
+  "judge_rows": 255,
+  "dimensions": {
+    "completeness": {
+      "n": 120,
+      "spearman": 0.2471,
+      "pearson": 0.2062,
+      "kappa_strict": 0.139,
+      "kappa_within1": 0.1334,
+      "kappa_weighted": 0.1346,
+      "bias": {
+        "mean": 0.5917,
+        "ci": [
+          0.35,
+          0.8583
+        ],
+        "seed": 1337,
+        "b": 10000
+      },
+      "confusion": {
+        "human": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "judge": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            1,
+            5,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            2,
+            1,
+            4,
+            8
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            5
+          ],
+          [
+            0,
+            0,
+            3,
+            9,
+            66
+          ]
+        ]
+      },
+      "verdict": "report-only"
+    },
+    "correctness": {
+      "n": 120,
+      "spearman": 0.3849,
+      "pearson": 0.3566,
+      "kappa_strict": 0.1858,
+      "kappa_within1": 0.4487,
+      "kappa_weighted": 0.2764,
+      "bias": {
+        "mean": 0.3,
+        "ci": [
+          0.1833,
+          0.4333
+        ],
+        "seed": 1337,
+        "b": 10000
+      },
+      "confusion": {
+        "human": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "judge": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            3
+          ],
+          [
+            0,
+            0,
+            2,
+            7,
+            24
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            71
+          ]
+        ]
+      },
+      "verdict": "report-only"
+    },
+    "format": {
+      "n": 120,
+      "spearman": 0.3997,
+      "pearson": 0.4159,
+      "kappa_strict": -0.0359,
+      "kappa_within1": 0.1851,
+      "kappa_weighted": 0.1819,
+      "bias": {
+        "mean": 1.2417,
+        "ci": [
+          1.075,
+          1.4083
+        ],
+        "seed": 1337,
+        "b": 10000
+      },
+      "confusion": {
+        "human": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "judge": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "counts": [
+          [
+            0,
+            0,
+            6,
+            1,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            7
+          ],
+          [
+            0,
+            0,
+            4,
+            14,
+            11
+          ],
+          [
+            0,
+            0,
+            1,
+            12,
+            56
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "verdict": "report-only"
+    }
+  },
+  "rule": "spearman >= 0.6 and |bias| <= 0.5",
+  "scale": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}
