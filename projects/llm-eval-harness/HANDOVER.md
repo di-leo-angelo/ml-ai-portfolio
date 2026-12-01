@@ -157,9 +157,9 @@ uv run python -m llm_eval_harness pairwise \
 Update the `PLAN.md` §10 status entry and the P0 README status line
 (same house style as the existing entries), then commit
 `"M2 acceptance: local smoke + live judge + pairwise"`. M3 (bootstrap
-CIs, McNemar) starts immediately — it's pure CPU. M4 (calibration on
-human labels), M5 (CI gate), M6 (P1 reproduction gate) are specified in
-PLAN.md §10.
+CIs, McNemar) starts immediately - it's pure CPU. M4 (calibration on
+reference labels - model-labeled, PLAN section 5 note), M5 (CI gate),
+M6 (P1 reproduction gate) are specified in PLAN.md §10.
 
 ## Conventions (this repo)
 

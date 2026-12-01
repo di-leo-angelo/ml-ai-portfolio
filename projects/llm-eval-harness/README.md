@@ -3,8 +3,9 @@
 Open-source, dependency-light eval framework - the backbone of the
 portfolio chain: task specs (JSONL), multi-backend inference (local HF /
 OpenAI-compatible API / RunPod), LLM-as-judge with structured rubric
-scoring, calibration against human labels, bootstrap/McNemar statistics,
-and a CI regression gate.
+scoring, judge calibration against reference labels (a different model
+running the label set one by one - PLAN section 5 note), bootstrap/McNemar
+statistics, and a CI regression gate.
 
 **Status: M5 complete (2026-11-25) - report + CI-gate live with
 committed baselines and the `eval-gate` Actions job; M3 stats and M4
@@ -17,8 +18,10 @@ rubric, explicit parse coverage, position-swapped pairwise); P1 output
 import; and Pearson/Spearman agreement stats, plus the M3 statistics
 layer (bootstrap CIs - plain / stratified / paired, exact McNemar with
 Clopper-Pearson CI, Cohen's / quadratic / tolerance kappa) and the M4
-judge-calibration pipeline (`calibrate`: join human labels to judge
-scores, per-dimension agreement + bias + 5x5 confusion, gate-worthy vs
+judge-calibration pipeline (`calibrate`: join reference labels - a
+different model running the label set one by one, plus a small
+human-labeled subset (PLAN section 5 note) - to judge scores,
+per-dimension agreement + bias + 5x5 confusion, gate-worthy vs
 report-only verdicts). M5 adds `report` (summary.json + report.md, the
 gate contract) and `gate` (committed-baseline comparison with
 min/max-delta, CI-floor and parse-coverage guards; 0/1/2 exit codes),

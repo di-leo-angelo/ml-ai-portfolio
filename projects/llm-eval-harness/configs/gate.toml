@@ -1,8 +1,9 @@
 # M5 gate thresholds for the full tutor test-split run (PLAN section 7).
 #
 # Only gate-worthy metrics (section 5) may be checked. The judge
-# dimensions await the M4 calibration verdict (human labeling in
-# progress); until then they are listed with check = false, so they
+# dimensions await the M4 calibration verdict (reference labels: a
+# different model ran the set one by one - PLAN section 5 note); until
+# the verdict lands they are listed with check = false, so they
 # show up in gate_report.md but are not enforced. The enforced floor is
 # the deterministic exact-match signal (no judge involved) plus the
 # parse-coverage guard.

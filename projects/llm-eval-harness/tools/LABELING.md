@@ -1,7 +1,27 @@
-# M4 labeling - how to run it
+# M4 reference labeling - how it works
 
 Everything is in `data/human_labels/` (gitignored). The tooling is two
-files in `tools/`.
+files in `tools/` (+ this file).
+
+## Reference labeler (design change, 2026-12-01)
+
+The 120-item set was originally drawn for a **human** labeler (~2-3 h in
+the UI below). Human labeling was replaced by a **different model running
+the set one by one**: the OpenCode assistant model (provider `work`,
+model `chat`) scores each item on correctness / format / completeness +
+pass with the PLAN section 3.4 rubric anchors, and independently
+re-derives every math final answer (numerically, Python) before scoring
+it. The labeler is a different model from both the judge
+(Qwen/Qwen3-32B-AWQ) and the subject (Qwen3.8-27B+LoRA) - this avoids
+the same-family agreement inflation measured in T3.
+
+- Model-labeled rows carry `annotator: "model:work:chat"`.
+- The 6 items already labeled in the UI carry `annotator: "self"` and
+  take precedence for those items.
+- Caveats (also in PLAN section 5): the reference is a strong model, not
+  a human - the calibration measures judge-vs-reference consistency, not
+  human validity; and the labeler is the assistant's runtime model, not a
+  pinned public release.
 
 ## Prepare the set (already done, 2026-11-24)
 
@@ -25,7 +45,10 @@ python tools/prep_labels.py
 - Writes `label_set.jsonl` (the items) and `labeling.html` (the UI with
   the set embedded - a single self-contained file, no server, no network).
 
-## Label
+## Spot-check / human override (the UI)
+
+The UI remains the way a human inspects, spot-checks, or overrides any
+item (including the model's labels once the label file exists).
 
 1. Open `data/human_labels/labeling.html` in any browser (double-click).
 2. One screen = one model answer to the question shown. The reference
@@ -34,8 +57,7 @@ python tools/prep_labels.py
    Math answers arrive as raw LaTeX (that is what the judge scored);
    the header **Math: ON/OFF** button (default ON) renders the LaTeX
    via KaTeX (CDN) for readability. Genuinely broken LaTeX stays
-   visibly broken in both views, and non-LaTeX defects (a leaked
-   `
+   visibly broken in both views, and non-LaTeX defects (a leaked `
 </think>` block, a "We need answer user:" preamble) are visible in both
    views. Score `format` on what the model actually produced - toggle
    OFF to see exactly what the judge saw.
@@ -57,7 +79,8 @@ python tools/prep_labels.py
    the start of a session.
 4. When done (or at any checkpoint), **Download labels** produces
    `tutor_labels.jsonl` with only the *complete* items. Save it to
-   `data/human_labels/tutor_labels.jsonl`.
+   `data/human_labels/tutor_labels.jsonl` (a human-downloaded file
+   replaces the model labels for the items it covers).
 
 ## Label format (PLAN section 3.4)
 
@@ -74,7 +97,7 @@ from the rubric alone.
 Deviation from the PLAN example, intentional: the dogfood judge scores
 exactly three dimensions (correctness / format / completeness - the P1
 rubric), so labels are restricted to those three. M4 calibration
-compares human vs. judge on the same dimensions; labeling
+compares reference vs. judge on the same dimensions; labeling
 tone/safety/helpfulness would calibrate nothing.
 
 ## What M4 does with it

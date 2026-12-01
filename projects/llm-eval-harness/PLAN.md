@@ -19,7 +19,9 @@ A config-driven, reproducible LLM evaluation harness:
    (correctness / tone / format / safety / helpfulness, 1–5, anchored anchors)
    and a **pairwise** mode (win/lose/tie with A/B position swap), plus
    deterministic graders (exact match, format heuristics, abstention probe).
-4. **Calibration mode** — judge vs. a human-labeled subset: Spearman/Pearson,
+4. **Calibration mode** — judge vs. a reference-labeled subset (originally human labels; design
+    changed 2026-12-01 to a *different model* running the set one by one —
+    see section 5): Spearman/Pearson,
    Cohen's κ, quadratic weighted κ, judge bias with bootstrap CI, 5×5
    confusion matrix per dimension.
 5. **Statistics layer** — bootstrap 95% CIs (plain, stratified, paired),
@@ -153,7 +155,7 @@ Generation record:
 - `pairwise.win_rate = {…}` (condition A vs B, position-swap-agreed only)
 - `meta = {run_id, task_sha256, commit, ts, conditions, judge}`
 
-### 3.4 Human labels (calibration)
+### 3.4 Reference labels (calibration)
 
 ```json
 {"task_id": "tutor-test/algebra/0042", "condition": "lora",
@@ -166,6 +168,13 @@ stratified by subject × difficulty from the P1 test-set outputs, **plus** a
 deliberate hard slice (~20%): long answers, abstentions, visibly wrong
 answers, base-condition outputs. Budget ≈ 1–2 min/answer → 2–3 h. This file
 is the format P2's "human spot-check" step reuses.
+
+**Reference-label source (design change, 2026-12-01):** the set was
+originally drawn for a human labeler; labeling was replaced by a
+*different model* running the set one by one (the OpenCode assistant
+model — provider `work`, model `chat`; see the section 5 note). The
+`annotator` field records who labeled each row (`"self"` for the
+human-labeled rows, `"model:work:chat"` for the model-labeled rows).
 
 ## 4. Architecture
 
@@ -240,7 +249,7 @@ disagreements are reported separately.
 
 `python -m llm_eval calibrate --run <run_id> --labels data/human_labels/tutor_labels.jsonl`
 
-Per dimension, on the joined judge×human rows (matched by task_id +
+Per dimension, on the joined judge×reference rows (matched by task_id +
 condition):
 
 | Metric | Purpose |
@@ -248,7 +257,7 @@ condition):
 | Spearman ρ + Pearson r | monotonic vs linear agreement on 1–5 scores |
 | Cohen's κ (strict) + κ (±1 tolerance) | agreement beyond chance, ordinal-appropriate |
 | Quadratic weighted κ | penalizes large disagreements, not just off-by-ones |
-| Judge bias = mean(judge − human), with bootstrap CI | systematic leniency (P1's known 32B saturation shows up here) |
+| Judge bias = mean(judge − reference), with bootstrap CI | systematic leniency (P1's known 32B saturation shows up here) |
 | 5×5 confusion matrix per dimension | where exactly the judge drifts |
 
 **Decision rule (documented in the report):** a dimension is
@@ -256,6 +265,24 @@ condition):
 Spearman ≥ 0.6 **and** |bias| ≤ 0.5; otherwise it is *report-only*. This
 turns calibration from a footnote into an actual quality gate on the judge —
 the core thesis of the project.
+
+**Reference labels (design change, 2026-12-01):** the reference rows are
+produced by a *different model* running the 120-item set one by one (the
+OpenCode assistant model — provider `work`, model `chat`), scoring each
+answer on the same three dimensions + pass with the section 3.4 rubric
+anchors; every math final answer is independently re-derived (numerically,
+Python) before it is scored. The labeler is a different model from both
+the judge (Qwen/Qwen3-32B-AWQ) and the subject (Qwen3.8-27B+LoRA), which
+avoids the same-family agreement inflation measured in T3. Honesty
+caveats (carried into the calibration report): (a) the reference is a
+strong model, not a human — the agreement stats measure
+judge-vs-reference consistency, not human validity; (b) the labeler is
+the assistant's runtime model, not a pinned public release, so the labels
+are reproducible only on the same assistant (mitigations: deterministic
+item order, seed 1337; quoted rubric anchors; independent numerical
+verification of all math finals; a 6-item human-labeled subset included
+as `annotator: "self"`); (c) if a dimension is report-only, the M5 gate
+stays closed on it exactly as designed.
 
 Outputs: `reports/calibration/<name>/{agreement.json, report.md}`. Honest
 outcome is fine: if `tone` calibrates and `correctness` doesn't (judge
@@ -690,8 +717,10 @@ deps, single-GPU-friendly.
 Outline: (1) why naive LLM-judge numbers lie — saturation, position bias,
 silently dropped samples (P1's 10/255 as the motivating incident); (2) the
 harness in 10 minutes (task files, backends, resume safety); (3) calibrating
-the judge against 100 human labels — κ, bias, and which dimensions earned the
-gate; (4) bootstrap CIs and exact McNemar instead of "it's 3 points higher";
+the judge against 120 reference labels — a different model running the set
+one by one (the original human-label design, and why it changed) — κ, bias,
+and which dimensions earned the gate; (4) bootstrap CIs and exact McNemar
+instead of "it's 3 points higher";
 (5) seed variance and what greedy decoding hides; (6) the CI gate that failed
 a run (or will, eventually — honesty clause); (7) cost: a full 230-task eval
 for ~$X. Repro box + link to the repo.
