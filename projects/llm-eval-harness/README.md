@@ -7,10 +7,12 @@ scoring, judge calibration against reference labels (a different model
 running the label set one by one - PLAN section 5 note), bootstrap/McNemar
 statistics, and a CI regression gate.
 
-**Status: M5 complete (2026-11-25) - report + CI-gate live with
-committed baselines and the `eval-gate` Actions job; M3 stats and M4
-calibration shipped the day before; M2 accepted with one documented
-exception.**
+**Status: M5 complete (2026-11-25) + M4 calibration run and rubric v2
+re-judge (2026-12-01) - report + CI-gate live with committed baselines
+(re-baselined under rubric `custom-v2`) and the `eval-gate` Actions
+job; no judge dimension is gate-worthy (all report-only), so the
+deterministic exact-match signal is the enforced CI floor; M2 accepted
+with one documented exception.**
 M0-M4 shipped: run config + task specs; `local` HF / `api` / `runpod`
 backends with resume-safe generation; the deterministic graders and the
 LLM-as-judge ported from P1's frozen eval scripts (config-extensible
@@ -25,7 +27,7 @@ per-dimension agreement + bias + 5x5 confusion, gate-worthy vs
 report-only verdicts). M5 adds `report` (summary.json + report.md, the
 gate contract) and `gate` (committed-baseline comparison with
 min/max-delta, CI-floor and parse-coverage guards; 0/1/2 exit codes),
-plus the committed 30-task CI smoke set and its baseline. 153 tests
+plus the committed 30-task CI smoke set and its baseline. 156 tests
 green, and the
 graders reproduce P1's `graded.jsonl` field-for-field on all 230 LoRA
 rows (0/7-field mismatches). Live acceptance on the RTX 3090: local
