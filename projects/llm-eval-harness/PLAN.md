@@ -707,6 +707,45 @@ judge/rubric combination clears the rule. Outputs:
 (force-added); labels live in `data/human_labels/` (gitignored). No
 code changes.
 
+**Status (2026-12-01, M4 rubric v2 + re-judge):** at the user's
+direction the dogfood was re-judged under a revised 1..5 anchor set
+(`configs/dogfood_p1_v2.toml`, rubric tag `custom-v2`) - same endpoint,
+model, batch size, temperature and max_tokens; scores stored separately
+(`reports/qwen-qlora-dogfood-v2/`, 255/255 judged, 100% parse coverage;
+the v1 store stays intact). The v2 anchors encode the same quality
+rules the 120-item reference labels were scored with (leaked
+internal thinking caps format, missing/cut-off final caps
+completeness, wrong final caps correctness), so v2 agreement measures
+how well the judge follows the documented anchors - the intended job
+of anchored scoring. Supporting code: optional `[judge] rubric_version`
+tag (custom-rubric rows can be tagged, e.g. `custom-v2`, so gate
+comparisons never mix rubric revisions; the tag `1` is reserved for
+the built-in contract; 3 new tests, 156 total green, ruff clean).
+Result on the same 120 labels: every dimension improved, but **still
+no dimension is gate-worthy** - completeness Spearman 0.247 -> 0.381,
+bias +0.592 -> -0.100 [-0.367, +0.167]; correctness 0.385 -> 0.459,
++0.300 -> +0.033 [-0.108, +0.175]; format 0.400 -> 0.536, +1.242 ->
++0.950 [+0.767, +1.133] (gate rule: Spearman >= 0.6 and |bias| <= 0.5).
+The anchors worked mechanically: the judge now uses the full 1..5
+scale (v1 never scored below 3 on any dimension; v2 emits 1s, 2s and
+3s on all three - means 4.85/4.64/4.73 -> 4.61/4.35/4.12) and bias is
+corrected on two of three. The residual is judge leniency, not anchor
+defect: 56 of the 69 items labeled format 4 (final answer intact, with
+a leaked block or a cut tail) still score format 5 - the anchor-5
+requirement "no leaked internal content" is not reliably enforced -
+and all 3
+wrong-final (correctness-2) items still score 4-5. A v3 anchor round
+would be direct label-fitting to the 120 pairs, so it is not pursued;
+all judge dimensions stay report-only under the section 5 rule and
+exact-match pass rate remains the gate's enforceable signal.
+Consequence: the committed M5 baselines (`baselines/tutor.json` judge
+means 4.8/4.6/4.7 and `baselines/ci_smoke/baseline.json`) were
+produced under rubric `custom` v1 and would need re-baselining under
+`custom-v2` before v2 numbers could ever be gated - pending the
+user's call. Outputs:
+`reports/calibration/qwen-qlora-dogfood-v2/{agreement.json,
+report.md}`.
+
 ## 11. Risks & mitigations
 
 | Risk | Mitigation |
