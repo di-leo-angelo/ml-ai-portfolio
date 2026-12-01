@@ -4,7 +4,10 @@
 # byte-identical on every run and the graders are deterministic, so
 # exact_match.pass_rate must be *unchanged* (min_delta = 0.0): any
 # grader regression that flips an answer fails CI. Judge dimensions
-# await the M4 calibration verdict and are check = false until then.
+# are check = false: the M4 calibration verdict (2026-12-01, PLAN
+# section 10) found no judge dimension gate-worthy - neither under
+# rubric "custom" v1 nor the revised "custom-v2" anchors; the committed
+# baseline was re-judged under "custom-v2".
 #
 # The coverage floor is 0.90 here (not the full run's 0.95): on n = 30
 # two parse failures would already be 0.933, and one flaky free-endpoint

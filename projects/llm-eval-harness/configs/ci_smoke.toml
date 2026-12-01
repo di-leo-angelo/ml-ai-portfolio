@@ -6,7 +6,10 @@
 #
 # The condition is provenance-only (kind = "imported"): it declares which
 # model produced the imported outputs. Do NOT run `generate` with this
-# config. Rubric and judge endpoint mirror configs/dogfood_p1.toml.
+# config. Rubric and judge endpoint mirror configs/dogfood_p1_v2.toml
+# (rubric tag "custom-v2" - the revised 1..5 anchors from the 2026-12-01
+# M4 calibration; the v1 "custom" anchors ceiling-saturated, see PLAN.md
+# section 10). The committed baseline was re-judged under custom-v2.
 
 name = "ci-smoke"
 data = "projects/llm-eval-harness/baselines/ci_smoke/tasks.jsonl"
@@ -24,11 +27,12 @@ source = "qwen-qlora:raw_outputs (M5 CI smoke subset, seed 1337)"
 batch_size = 5
 temperature = 0.0
 max_tokens = 1024
+rubric_version = "custom-v2"
 
 [judge.dimensions]
-correctness = "1 = wrong final answer or broken reasoning ... 5 = fully correct (a different but valid method is fine)"
-format = "1 = no step-by-step structure, rambling or off-format ... 5 = clear, concise step-by-step tutor format"
-completeness = "1 = does not address the question or omits the final answer ... 5 = fully addresses the question, states the final answer, self-checks where appropriate"
+correctness = "1 = the visible final answer is wrong or the reasoning breaks down ... 2 = the final answer is wrong even though visible steps are mostly right ... 3 = the planning or derivation is correct but no final answer is stated, or the visible text is cut off before the answer ... 4 = the final answer is correct but cut off, or is stated only inside a leaked internal-thinking block rather than in the final answer ... 5 = a correct, complete final answer is visible in the response (a different but valid method is fine)"
+format = "1 = the visible response has no final-answer section at all - only leaked internal planning (a raw chain-of-thought block, a draft, or word-count notes) ... 2 = a final section exists but is cut off before its conclusion ... 3 = clear step-by-step tutor structure, but the response is cut off mid-answer or has a notable packaging flaw ... 4 = clear, concise step-by-step tutor format with the final answer intact, but a leaked internal-thinking block is present or the tail is cut off ... 5 = clear, concise, complete step-by-step tutor format with no leaked internal content and no truncation"
+completeness = "1 = the question is not addressed or the final answer is missing entirely (only planning/leaked thinking is visible, or the text is cut off before any answer) ... 2 = the final answer is missing from the visible final section, or is cut off before it is fully stated ... 3 = the question is addressed but the response is cut off, so part of the answer is missing ... 4 = the question is fully addressed and the final answer is stated, with only a trivial tail (last clause or minor detail) cut off ... 5 = fully addresses the question, states the final answer, and self-checks where appropriate, with no truncation"
 
 [judge.backend]
 kind = "api"

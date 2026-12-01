@@ -2,14 +2,14 @@
   "meta": {
     "schema": 1,
     "run_id": "ci-smoke",
-    "generated_at": "2026-11-25T06:27:07.108487+00:00",
+    "generated_at": "2026-12-01T19:53:10.586617+00:00",
     "harness_version": "0.1.0",
     "config": "projects/llm-eval-harness/configs/ci_smoke.toml",
     "tasks_file": "projects/llm-eval-harness/baselines/ci_smoke/tasks.jsonl",
     "tasks_sha256": "8ad64170f44c9cf7d860793486ede5c253dfd7f3e512d8c4cd2b48a91e41c81d",
-    "git_commit": "7e336cecf18c93f80ab44c6104219ccb3e3e98aa",
+    "git_commit": "9007f80c1bc6806fee01112c3e0e0c030d82cdab",
     "judge_model": "Qwen/Qwen3-32B-AWQ",
-    "rubric_version": "custom",
+    "rubric_version": "custom-v2",
     "n_generations": 30,
     "n_graded": 30,
     "n_judged": 30
@@ -40,26 +40,26 @@
       "n": 30
     },
     "judge.correctness.mean": {
-      "value": 4.8,
+      "value": 4.3,
       "ci": [
-        4.6,
-        4.933333
+        4.0,
+        4.6
       ],
       "n": 30
     },
     "judge.format.mean": {
-      "value": 4.6,
+      "value": 4.066667,
       "ci": [
-        4.333333,
-        4.833333
+        3.733333,
+        4.4
       ],
       "n": 30
     },
     "judge.completeness.mean": {
-      "value": 4.7,
+      "value": 3.8,
       "ci": [
-        4.433333,
-        4.933333
+        3.333333,
+        4.266667
       ],
       "n": 30
     }

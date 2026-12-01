@@ -1,11 +1,13 @@
 # M5 gate thresholds for the full tutor test-split run (PLAN section 7).
 #
-# Only gate-worthy metrics (section 5) may be checked. The judge
-# dimensions await the M4 calibration verdict (reference labels: a
-# different model ran the set one by one - PLAN section 5 note); until
-# the verdict lands they are listed with check = false, so they
-# show up in gate_report.md but are not enforced. The enforced floor is
-# the deterministic exact-match signal (no judge involved) plus the
+# Only gate-worthy metrics (section 5) may be checked. M4 calibration
+# verdict (2026-12-01, PLAN section 10): no judge dimension is
+# gate-worthy - neither under rubric "custom" v1 (ceiling saturation:
+# Spearman 0.25/0.39/0.40) nor under the revised "custom-v2" anchors
+# (Spearman 0.38/0.46/0.54, all < 0.6; bias corrected on 2 of 3) - so
+# the judge dimensions are listed with check = false: they show up in
+# gate_report.md but are not enforced. The enforced floor is the
+# deterministic exact-match signal (no judge involved) plus the
 # parse-coverage guard.
 
 [guards]

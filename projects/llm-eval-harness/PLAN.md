@@ -740,11 +740,30 @@ all judge dimensions stay report-only under the section 5 rule and
 exact-match pass rate remains the gate's enforceable signal.
 Consequence: the committed M5 baselines (`baselines/tutor.json` judge
 means 4.8/4.6/4.7 and `baselines/ci_smoke/baseline.json`) were
-produced under rubric `custom` v1 and would need re-baselining under
-`custom-v2` before v2 numbers could ever be gated - pending the
+produced under rubric `custom` v1 and would need re-baselining under `custom-v2` before v2 numbers could
+ever be gated - pending the
 user's call. Outputs:
 `reports/calibration/qwen-qlora-dogfood-v2/{agreement.json,
 report.md}`.
+
+**Re-baselined under custom-v2 (2026-12-01, user-approved):**
+`configs/ci_smoke.toml` now carries the v2 anchors +
+`rubric_version = "custom-v2"`. Both baselines regenerated on the same
+committed generations, so every deterministic metric is byte-identical
+to the v1 baseline: `baselines/tutor.json` (pass_rate 0.5603, CI
+[0.4655, 0.6466], n = 116; judge means 4.85/4.64/4.73 ->
+4.61/4.35/4.12) and `baselines/ci_smoke/baseline.json` (pass_rate
+0.2308 = 3/13, CI [0.0, 0.4615]; judge means 4.8/4.6/4.7 ->
+4.30/4.07/3.80; the 30 smoke items re-judged under custom-v2, 100%
+parse coverage). M5 acceptance re-verified on the v2 baselines: the
+dogfood gate passes against its own new baseline (exit 0) and the
+planted -0.05 regression fails it (exit 1); the smoke gate passes
+against its new baseline (exit 0). The CI `eval-gate` job is
+unchanged - it runs the same commands and now judges under the v2
+rubric transparently (~30 free-endpoint calls per push). Judge
+dimensions stay `check = false` in both gate configs (report-only per
+the verdict above); the config headers now cite the verdict instead of
+"pending".
 
 ## 11. Risks & mitigations
 

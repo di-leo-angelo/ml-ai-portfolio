@@ -1,15 +1,15 @@
 {
   "meta": {
     "schema": 1,
-    "run_id": "qwen-qlora-dogfood",
-    "generated_at": "2026-11-24T22:43:19.864156+00:00",
+    "run_id": "qwen-qlora-dogfood-v2",
+    "generated_at": "2026-12-01T19:48:40.429476+00:00",
     "harness_version": "0.1.0",
-    "config": "projects/llm-eval-harness/configs/dogfood_p1.toml",
+    "config": "projects/llm-eval-harness/configs/dogfood_p1_v2.toml",
     "tasks_file": "projects/qwen-qlora/data/test.jsonl",
     "tasks_sha256": "52b6cd95d48c384d6a2d2fffeea9c1e9d97cb4dfc37576c7e9b7f21b7f33653d",
-    "git_commit": "e27c4f3382d15219815a3c47b7ef2884d6e4e5c6",
+    "git_commit": "9007f80c1bc6806fee01112c3e0e0c030d82cdab",
     "judge_model": "Qwen/Qwen3-32B-AWQ",
-    "rubric_version": "custom",
+    "rubric_version": "custom-v2",
     "n_generations": 255,
     "n_graded": 255,
     "n_judged": 255
@@ -40,26 +40,26 @@
       "n": 255
     },
     "judge.correctness.mean": {
-      "value": 4.854902,
+      "value": 4.607843,
       "ci": [
-        4.803922,
-        4.901961
+        4.521569,
+        4.694118
       ],
       "n": 255
     },
     "judge.format.mean": {
-      "value": 4.635294,
+      "value": 4.352941,
       "ci": [
-        4.560784,
-        4.705882
+        4.243137,
+        4.466667
       ],
       "n": 255
     },
     "judge.completeness.mean": {
-      "value": 4.733333,
+      "value": 4.121569,
       "ci": [
-        4.658824,
-        4.803922
+        3.968627,
+        4.270588
       ],
       "n": 255
     }
