@@ -183,6 +183,34 @@ def test_custom_dimensions_table(tmp_path: Path) -> None:
     assert rubric.dimensions[0].anchor(1) == "1 = wrong ... 5 = right"
 
 
+def test_custom_dimensions_version_tag(tmp_path: Path) -> None:
+    # A revised anchor set (e.g. a v2 rubric after a calibration finding)
+    # tags its rows distinctly so gate comparisons never mix revisions.
+    body = _VALID_TOML.replace(
+        'dimensions = ["correctness", "tone"]',
+        'batch_size = 3\nrubric_version = "custom-v2"',
+    ).replace(
+        "[judge.backend]",
+        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n\n[judge.backend]',
+    )
+    config = load_run_config(_write(tmp_path, body))
+    assert config.rubric_version == "custom-v2"
+    assert config.judge.rubric_version == "custom-v2"
+    assert config.judge.rubric().version == "custom-v2"
+
+
+def test_judge_rubric_version_builtin_tag_reserved(tmp_path: Path) -> None:
+    body = _VALID_TOML.replace(
+        'dimensions = ["correctness", "tone"]',
+        'batch_size = 3\nrubric_version = "1"',
+    ).replace(
+        "[judge.backend]",
+        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n\n[judge.backend]',
+    )
+    with pytest.raises(ConfigError, match="reserved"):
+        load_run_config(_write(tmp_path, body))
+
+
 def test_custom_dimensions_empty_value_raises(tmp_path: Path) -> None:
     body = _VALID_TOML.replace(
         'dimensions = ["correctness", "tone"]',

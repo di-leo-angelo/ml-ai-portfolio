@@ -62,6 +62,12 @@ def _custom_rubric():
     )
 
 
+def test_rubric_from_specs_version_tag():
+    specs = {"correctness": "1 = wrong ... 5 = right"}
+    assert rubric_from_specs(specs).version == "custom"
+    assert rubric_from_specs(specs, version="custom-v2").version == "custom-v2"
+
+
 class FakeJudge:
     """Backend stub: canned replies (or exceptions) per job, no network."""
 

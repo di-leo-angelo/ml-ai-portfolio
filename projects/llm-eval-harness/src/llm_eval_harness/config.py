@@ -177,6 +177,9 @@ class JudgeConfig:
     a table of custom ``name -> 1..5 anchor line`` entries (``M2``); the
     table form is how a dogfood run reproduces a legacy rubric exactly
     (e.g. P1's frozen three: correctness/format/completeness).
+    ``rubric_version`` optionally tags custom-rubric rows (e.g. a v2
+    anchor revision) so gate comparisons never mix rubric revisions;
+    defaults to ``CUSTOM_RUBRIC_VERSION`` (``"custom"``).
     """
 
     backend: Backend
@@ -185,10 +188,14 @@ class JudgeConfig:
     max_tokens: int = 512
     dimension_specs: dict[str, str] | None = None
     batch_size: int = 5
+    rubric_version: str | None = None
 
     def rubric(self) -> Rubric:
         if self.dimension_specs is not None:
-            return rubric_from_specs(self.dimension_specs)
+            return rubric_from_specs(
+                self.dimension_specs,
+                version=self.rubric_version or CUSTOM_RUBRIC_VERSION,
+            )
         return rubric_from_names(self.dimension_names)
 
 
@@ -285,12 +292,19 @@ def _judge_from_dict(raw: dict[str, Any]) -> JudgeConfig:
     batch_size = int(raw.get("batch_size", 5))
     if batch_size < 1:
         raise ConfigError("[judge]: batch_size must be >= 1")
+    rubric_version = str(raw.get("rubric_version", "")).strip() or None
+    if rubric_version == RUBRIC_VERSION:
+        raise ConfigError(
+            "[judge]: rubric_version '1' is reserved for the built-in rubric - "
+            "use a distinct tag (e.g. 'custom-v2') for revised custom anchors"
+        )
     unknown = set(raw) - {
         "backend",
         "dimensions",
         "temperature",
         "max_tokens",
         "batch_size",
+        "rubric_version",
     }
     if unknown:
         raise ConfigError(f"[judge]: unknown field(s) {sorted(unknown)}")
@@ -301,6 +315,7 @@ def _judge_from_dict(raw: dict[str, Any]) -> JudgeConfig:
         max_tokens=max_tokens,
         dimension_specs=dimension_specs,
         batch_size=batch_size,
+        rubric_version=rubric_version,
     )
 
 
@@ -474,7 +489,7 @@ def load_run_config(path: str | Path) -> RunConfig:
         conditions=conditions,
         judge=judge,
         rubric_version=(
-            CUSTOM_RUBRIC_VERSION
+            (judge.rubric_version or CUSTOM_RUBRIC_VERSION)
             if judge.dimension_specs is not None
             else RUBRIC_VERSION
         ),

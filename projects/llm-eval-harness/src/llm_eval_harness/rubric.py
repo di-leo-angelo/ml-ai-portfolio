@@ -129,7 +129,7 @@ def rubric_from_names(names: tuple[str, ...] | list[str]) -> Rubric:
     )
 
 
-def rubric_from_specs(specs: Mapping[str, str]) -> Rubric:
+def rubric_from_specs(specs: Mapping[str, str], version: str = CUSTOM_RUBRIC_VERSION) -> Rubric:
     """A rubric built from config-supplied dimensions (M2).
 
     Each dimension maps to one anchor line describing the 1..5 scale,
@@ -139,7 +139,9 @@ def rubric_from_specs(specs: Mapping[str, str]) -> Rubric:
     frozen three - correctness/format/completeness) without touching the
     built-in contract; such a run reports
     ``version == CUSTOM_RUBRIC_VERSION`` so gate comparisons never mix
-    the two.
+    the two. A run that re-judges under revised anchors (e.g. a v2
+    anchor revision after a M4 calibration finding) passes a distinct
+    ``version`` tag so its rows never masquerade as the original rubric.
     """
     if not specs:
         raise ValueError("judge dimensions table is empty")
@@ -158,7 +160,7 @@ def rubric_from_specs(specs: Mapping[str, str]) -> Rubric:
                 anchors={1: line},
             )
         )
-    return Rubric(dimensions=tuple(dimensions), version=CUSTOM_RUBRIC_VERSION)
+    return Rubric(dimensions=tuple(dimensions), version=version)
 
 
 def prompt_anchor_line(dimension: RubricDimension) -> str:
