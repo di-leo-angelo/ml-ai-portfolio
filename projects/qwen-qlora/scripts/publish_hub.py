@@ -5,6 +5,13 @@ Reads HF_HUB_API_KEY from the project .env, creates the repo if needed,
 and uploads each file individually (small files first, big safetensors
 last) with per-file logging so a stall is attributable to a file.
 Safe to re-run: existing repo is reused and files overwrite same names.
+
+WARNING (2026-12-05): `main` of the repo now carries the key-remapped
+(working) adapter - the adapter this script originally published no-ops
+on the current transformers stack (PEFT key-namespace mismatch; see
+projects/llm-eval-harness/reports/m6-final-report.md section 3). Do NOT
+re-run this script to "refresh" the Hub: it would silently overwrite the
+fixed adapter on `main` with whatever sits in the local artifacts/ dir.
 """
 
 import re

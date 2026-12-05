@@ -82,9 +82,14 @@ uv sync --extra dev          # heavy: torch/transformers/trl; be patient
    # Qwen/Qwen3.8-27B -> projects/qwen-qlora/models/ (~60 GB)
    uv run python -c "from huggingface_hub import snapshot_download; \
        print(snapshot_download('di-leo-angelo/qwen3.8-27b-qlora-tutor', \
+       revision='v1-original-namespace', \
        local_dir='projects/qwen-qlora/artifacts'))"
    # 499 MB adapter -> projects/qwen-qlora/artifacts/ (where
-   # example_run.toml's adapter_path points)
+   # example_run.toml's adapter_path points). Must be the ORIGINAL
+   # (no-op) revision: T1's parity target is the committed dogfood
+   # reference, generated with the original adapter. Since 2026-12-05
+   # the repo's `main` serves the fixed, key-remapped adapter - a plain
+   # download of `main` would change T1's outputs.
    ```
 
 4. Keys: ask the user for a `RUNPOD_API_KEY` value and put it in
