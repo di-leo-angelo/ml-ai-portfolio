@@ -175,6 +175,14 @@ P1's `artifacts/` are untouched):
    the published adapter in that window was accidentally inert — effectively
    the base model itself, without the fine-tune. `main` has carried the
    working adapter since 2026-12-05; please re-download.
+   The README also carries the apology (HF commit `10abd56d`) and a
+   front-matter line-ending fix (`e930da0b`): an intermediate re-upload was
+   written through a Windows text-mode write that doubled the line endings
+   to CR CR LF, so the Hub's card parser rejected the YAML block (public
+   banner "empty or missing yaml metadata in repo card"). The original P1
+   README was clean LF and rendered correctly, so the banner existed only
+   between this morning's two README commits; live-verified fixed (banner
+   gone, `cardData` parsed, metadata in the sidebar).
 
 ## 4. Seed variance (temp 0.7, seeds 1/2/3, 6 conditions × 230 = 1,380 rows)
 
