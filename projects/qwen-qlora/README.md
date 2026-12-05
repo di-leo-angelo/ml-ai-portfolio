@@ -160,6 +160,31 @@ Eval pipeline (all committed): `scripts/eval_run.py` (GPU, resume-safe) →
 > `configs/dogfood_p1.toml` judges the imported 230 lora + 25 base
 > generations with the same Qwen3-32B-AWQ endpoint and P1's exact three
 > dimensions. See the "Correspondence with P1" section of the P0 README.
+>
+> **Post-hoc finding (2026-12-04, from the P0 M6 reproduction run):**
+> the `lora` and `base` outputs in the recorded `reports/auto_eval/
+> raw_outputs.jsonl` are **byte-identical on all 25 comparison samples** -
+> the committed adapter was silently disabled at inference. Root cause:
+> the adapter's keys were saved against the multimodal layout
+> (`model.language_model.layers.N`), while the inference stack's
+> `Qwen3_5ForCausalLM` module tree is `model.layers.N`, so PEFT matches
+> none of the adapter keys (a "missing adapter keys" warning that was
+> never tripped on) and the zero-initialized LoRA `B` matrices make the
+> adapter's delta exactly 0. The numbers above therefore describe the
+> *base* model, and the base-vs-LoRA comparison in
+> `reports/base_vs_lora/comparisons.md` is a self-comparison. The
+> adapter file itself is intact: a key-remapped copy demonstrably loads
+> cleanly and changes the outputs (it even shows the trained tutor
+> voice). Remap: `projects/llm-eval-harness/tools/p1_adapter_remap.py`;
+> full evidence: `projects/llm-eval-harness/reports/m6-final-report.md`
+> section 3. **Follow-up executed 2026-12-05 (owner green light):** the
+> key-remapped adapter was re-evaluated on this 230-task test set under
+> P1's exact greedy recipe (P0 `m6_lora_fixed` run): exact match
+> **71/115 (61.7 %) vs the base's 51/115 (44.3 %)** (answered style
+> 71/105 vs 51/105), McNemar p = 0.0043 on the 101 both-answered pairs,
+> word cap 224/230, step-structure 75 % vs 30 %. The fine-tune is real
+> and significantly better than the base model; the numbers above
+> remain the base-model record. Details: the same report, section 5.
 
 ## Reproduce
 

@@ -7,12 +7,35 @@ scoring, judge calibration against reference labels (a different model
 running the label set one by one - PLAN section 5 note), bootstrap/McNemar
 statistics, and a CI regression gate.
 
-**Status: M5 complete (2026-11-25) + M4 calibration run and rubric v2
-re-judge (2026-12-01) - report + CI-gate live with committed baselines
-(re-baselined under rubric `custom-v2`) and the `eval-gate` Actions
-job; no judge dimension is gate-worthy (all report-only), so the
-deterministic exact-match signal is the enforced CI floor; M2 accepted
-with one documented exception.**
+**Status: M6 complete (2026-12-05) - the full plan is done. M6 ran P1's
+published recipe on the local RTX 3090 ($0) and reproduced P1's numbers
+from P0 outputs alone: exact match 51/115 vs P1's 52/115 (one row,
+reconciled flip-by-flip), word cap 212/230 and peak VRAM 19.3 GB exact,
+v2-judge means 4.620/4.332/4.170 vs the 4.61/4.35/4.12 like-for-like
+reference; plus a 1,380-row seed-variance run (3 seeds x 6 conditions,
+pass rate 41-51/115 across seeds). The reproduction also caught a
+defect in the P1 project itself: the committed LoRA adapter is silently
+disabled at inference - P1's "lora" and "base" outputs are byte-identical
+in P1's own committed data (25/25), and a PEFT key-namespace mismatch
+(transformers 5.19 flattens the LLM to `model.layers` vs the adapter's
+`model.language_model.layers`) is the verified root cause. The
+key-remapped adapter was then re-evaluated on the same 230 tasks
+(`reports/m6-final-report.md` sections 3 + 5): the actually-applied
+fine-tune scores **71/115 (61.7 %)** vs the base's 51/115 (44.3 %) -
+McNemar p = 0.0043 on the 101 both-answered pairs, step-structure 30 %
+to 75 %: the fine-tune is real and significantly better than the base;
+P1's published 52/115 was the base model with the adapter off. After
+the judge endpoint returned 402 (2026-12-05), all fresh judging moved
+local - Qwen3-32B NF4 on the same 3090 behind a stdlib OpenAI-compatible
+server (zero harness code changes; `tools/local_judge_server.py` + the
+`*_localjudge.toml` configs) - and a 255-row bridge run measures instead
+of assuming the local-vs-API judge offset (section 6). Earlier status: M5 complete
+(2026-11-25) + M4 calibration run and rubric v2 re-judge (2026-12-01) -
+report + CI-gate live with committed baselines (re-baselined under
+rubric `custom-v2`) and the `eval-gate` Actions job; no judge dimension
+is gate-worthy (all report-only), so the deterministic exact-match
+signal is the enforced CI floor; M2 accepted with one documented
+exception.**
 M0-M4 shipped: run config + task specs; `local` HF / `api` / `runpod`
 backends with resume-safe generation; the deterministic graders and the
 LLM-as-judge ported from P1's frozen eval scripts (config-extensible
@@ -71,10 +94,10 @@ M4 labeling tooling (`tools/`) are in [PLAN.md](PLAN.md) section 10.
 | `src/llm_eval_harness/stats/` | agreement statistics (Pearson/Spearman with midranks; M3 adds bootstrap/McNemar) |
 | `src/llm_eval_harness/runner.py` | run orchestration: manifest + resume-safe generation + grade/judge/pairwise |
 | `src/llm_eval_harness/cli.py` | `python -m llm_eval_harness generate / import-tasks / import-generations / grade / judge / pairwise` |
-| `configs/` | run configs (dogfood example + free-endpoint smoke + `dogfood_p1.toml`, the M2 acceptance config) + example tasks file |
+| `configs/` | run configs (dogfood example + free-endpoint smoke + `dogfood_p1.toml`, the M2 acceptance config + `m6_repro.toml` / `m6_seeds.toml`, the M6 reproduction and seed-variance configs) + example tasks file |
 | `tests/` | CPU-only unit tests (no models, no real network; loopback fake HTTP only) |
 | `data/legacy/` | imported P1 task files (generated, gitignored) |
-| `reports/` | run outputs (gitignored; final reports force-added) |
+| `reports/` | run outputs (gitignored; final reports force-added) - `m6-final-report.md` is the M6 reproduction-gate report incl. the no-op-adapter finding; `m6-adapter-remapped/` is the key-remapped P1 adapter (reproducible from P1's `artifacts/` with `tools/p1_adapter_remap.py`) |
 
 ## Quickstart (M1)
 

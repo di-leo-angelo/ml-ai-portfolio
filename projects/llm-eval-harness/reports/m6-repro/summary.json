@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "schema": 1,
+    "run_id": "m6-repro",
+    "generated_at": "2026-12-05T01:52:23.029605+00:00",
+    "harness_version": "0.1.0",
+    "config": "configs/m6_repro.toml",
+    "tasks_file": "projects/qwen-qlora/data/test.jsonl",
+    "tasks_sha256": null,
+    "git_commit": "08e75564fb99605d6f027446819dfef9a9935ee4",
+    "judge_model": "Qwen/Qwen3-32B (local NF4)",
+    "rubric_version": "custom-v2",
+    "n_generations": 460,
+    "n_graded": 460,
+    "n_judged": 460
+  },
+  "metrics": {
+    "exact_match.pass_rate": {
+      "value": 0.5,
+      "ci": [
+        0.431373,
+        0.568627
+      ],
+      "n": 204
+    },
+    "exact_match.abstention_rate": {
+      "value": 0.113043,
+      "n": 230
+    },
+    "format.word_count.p95": {
+      "value": 358.0,
+      "n": 460
+    },
+    "judge.coverage": {
+      "value": 1.0,
+      "n": 460
+    },
+    "judge.parse_json_rate": {
+      "value": 0.413043,
+      "n": 460
+    },
+    "judge.correctness.mean": {
+      "value": 4.693478,
+      "ci": [
+        4.636957,
+        4.747826
+      ],
+      "n": 460
+    },
+    "judge.format.mean": {
+      "value": 4.473913,
+      "ci": [
+        4.395652,
+        4.55
+      ],
+      "n": 460
+    },
+    "judge.completeness.mean": {
+      "value": 4.404348,
+      "ci": [
+        4.321739,
+        4.484783
+      ],
+      "n": 460
+    }
+  }
+}

@@ -1,0 +1,70 @@
+# M6 reproduction gate (PLAN section 10): regenerate P1's frozen eval
+# recipe on the local RTX 3090 and check that P1's published numbers
+# reproduce from P0 outputs alone (qwen-qlora README "Results"):
+#   - exact match 45% (52/115) on answer-format questions (n=230 lora)
+#   - 92% of answers within the ~350-word tutor budget
+#   - LLM-judge means (P1 rubric era: 4.8/4.0/4.2; under the harness
+#     custom-v2 anchors the imported P1 generations score 4.61/4.35/4.12
+#     - that v2 triple is the like-for-like target for this run)
+#
+# Recipe (mirrors projects/qwen-qlora/scripts/eval_run.py): greedy
+# (temperature 0.0 -> do_sample=False), max_tokens 512, NF4 4-bit base
+# (no double quantization, bf16 compute), the committed LoRA adapter for
+# the lora condition. The base condition runs over ALL 230 tasks: P1
+# generated base on the 25-task comparison set only; the superset costs
+# ~70 extra GPU minutes and buys a 230-pair McNemar on top of the
+# canonical 25-pair one.
+#
+# Run from the repo root:
+#   python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_repro.toml
+#   python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_repro.toml
+#   python -m llm_eval_harness judge    --config projects/llm-eval-harness/configs/m6_repro.toml --env-file projects/qwen-qlora/.env --concurrency 4
+#
+# Judge: same Qwen3-32B-AWQ endpoint as the M4 calibration, with the
+# rubric v2 anchors (custom-v2), so the fresh generations are judged
+# under the identical rubric the 120 reference labels and the imported
+# P1 generations were scored with (configs/dogfood_p1_v2.toml).
+
+name = "m6-repro-p1"
+data = "projects/qwen-qlora/data/test.jsonl"
+temperature = 0.0
+max_tokens = 512
+output_dir = "projects/llm-eval-harness/reports/m6-repro"
+
+[conditions.lora]
+seed = 0
+
+[conditions.lora.backend]
+kind = "local"
+model_id = "projects/qwen-qlora/models"
+adapter_path = "projects/qwen-qlora/artifacts"
+dtype = "bfloat16"
+load_in_4bit = true
+device_map = "auto"
+
+[conditions.base]
+seed = 0
+
+[conditions.base.backend]
+kind = "local"
+model_id = "projects/qwen-qlora/models"
+dtype = "bfloat16"
+load_in_4bit = true
+device_map = "auto"
+
+[judge]
+batch_size = 5
+temperature = 0.0
+max_tokens = 1024
+rubric_version = "custom-v2"
+
+[judge.dimensions]
+correctness = "1 = the visible final answer is wrong or the reasoning breaks down ... 2 = the final answer is wrong even though visible steps are mostly right ... 3 = the planning or derivation is correct but no final answer is stated, or the visible text is cut off before the answer ... 4 = the final answer is correct but cut off, or is stated only inside a leaked internal-thinking block rather than in the final answer ... 5 = a correct, complete final answer is visible in the response (a different but valid method is fine)"
+format = "1 = the visible response has no final-answer section at all - only leaked internal planning (a raw chain-of-thought block, a draft, or word-count notes) ... 2 = a final section exists but is cut off before its conclusion ... 3 = clear step-by-step tutor structure, but the response is cut off mid-answer or has a notable packaging flaw ... 4 = clear, concise step-by-step tutor format with the final answer intact, but a leaked internal-thinking block is present or the tail is cut off ... 5 = clear, concise, complete step-by-step tutor format with no leaked internal content and no truncation"
+completeness = "1 = the question is not addressed or the final answer is missing entirely (only planning/leaked thinking is visible, or the text is cut off before any answer) ... 2 = the final answer is missing from the visible final section, or is cut off before it is fully stated ... 3 = the question is addressed but the response is cut off, so part of the answer is missing ... 4 = the question is fully addressed and the final answer is stated, with only a trivial tail (last clause or minor detail) cut off ... 5 = fully addresses the question, states the final answer, and self-checks where appropriate, with no truncation"
+
+[judge.backend]
+kind = "api"
+base_url = "https://api.runpod.ai/v2/qwen3-32b-awq/openai/v1"
+model = "Qwen/Qwen3-32B-AWQ"
+api_key_env = "RUNPOD_API_KEY"

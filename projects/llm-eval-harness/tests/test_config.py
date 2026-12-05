@@ -191,7 +191,8 @@ def test_custom_dimensions_version_tag(tmp_path: Path) -> None:
         'batch_size = 3\nrubric_version = "custom-v2"',
     ).replace(
         "[judge.backend]",
-        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n\n[judge.backend]',
+        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n'
+        "\n[judge.backend]",
     )
     config = load_run_config(_write(tmp_path, body))
     assert config.rubric_version == "custom-v2"
@@ -205,7 +206,8 @@ def test_judge_rubric_version_builtin_tag_reserved(tmp_path: Path) -> None:
         'batch_size = 3\nrubric_version = "1"',
     ).replace(
         "[judge.backend]",
-        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n\n[judge.backend]',
+        '[judge.dimensions]\ncorrectness = "1 = wrong ... 5 = right"\n'
+        "\n[judge.backend]",
     )
     with pytest.raises(ConfigError, match="reserved"):
         load_run_config(_write(tmp_path, body))

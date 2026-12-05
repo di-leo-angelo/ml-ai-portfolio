@@ -1,0 +1,60 @@
+# Local-judge calibration bridge (2026-12-05).
+#
+# The 255 imported P1 generations (reports/qwen-qlora-dogfood/
+# generations.jsonl) were already judged by the RunPod endpoint under
+# rubric custom-v2 (reports/qwen-qlora-dogfood-v2/judge_scores.jsonl -
+# the like-for-like reference used throughout the M6 report). This config
+# re-judges the SAME 255 generations with the LOCAL Qwen3-32B judge into a
+# SEPARATE directory (reports/qwen-qlora-dogfood-v2-local), so the
+# local-vs-API judge offset is MEASURED on shared rows - not assumed -
+# and quoted in the report's judge-deployment note.
+#
+# Differences from dogfood_p1_v2.toml (deliberate, documented):
+#   * [judge.backend] points at the localhost judge server,
+#   * batch_size 2 (not 5): 24 GB card VRAM headroom; per-row scoring
+#     identical,
+#   * model string is deployment-labelled,
+#   * the v2 reference store is never touched: scores land in
+#     reports/qwen-qlora-dogfood-v2-local/ via --output-dir.
+#
+# Run from the repo root (judge server up first; the GPU must be free):
+#   python -m llm_eval_harness judge \
+#     --config projects/llm-eval-harness/configs/dogfood_v2_localjudge.toml \
+#     --generations projects/llm-eval-harness/reports/qwen-qlora-dogfood/generations.jsonl \
+#     --output-dir projects/llm-eval-harness/reports/qwen-qlora-dogfood-v2-local \
+#     --env-file projects/qwen-qlora/.env
+
+name = "qwen-qlora-dogfood-judge-v2-local"
+data = "projects/qwen-qlora/data/test.jsonl"
+output_dir = "projects/llm-eval-harness/reports/qwen-qlora-dogfood-v2-local"
+
+[conditions.lora]
+seed = 0
+
+[conditions.lora.backend]
+kind = "imported"
+model = "Qwen3.8-27B+LoRA"
+
+[conditions.base]
+seed = 0
+
+[conditions.base.backend]
+kind = "imported"
+model = "Qwen3.8-27B"
+
+[judge]
+batch_size = 2
+temperature = 0.0
+max_tokens = 1024
+rubric_version = "custom-v2"
+
+[judge.dimensions]
+correctness = "1 = the visible final answer is wrong or the reasoning breaks down ... 2 = the final answer is wrong even though visible steps are mostly right ... 3 = the planning or derivation is correct but no final answer is stated, or the visible text is cut off before the answer ... 4 = the final answer is correct but cut off, or is stated only inside a leaked internal-thinking block rather than in the final answer ... 5 = a correct, complete final answer is visible in the response (a different but valid method is fine)"
+format = "1 = the visible response has no final-answer section at all - only leaked internal planning (a raw chain-of-thought block, a draft, or word-count notes) ... 2 = a final section exists but is cut off before its conclusion ... 3 = clear step-by-step tutor structure, but the response is cut off mid-answer or has a notable packaging flaw ... 4 = clear, concise step-by-step tutor format with the final answer intact, but a leaked internal-thinking block is present or the tail is cut off ... 5 = clear, concise, complete step-by-step tutor format with no leaked internal content and no truncation"
+completeness = "1 = the question is not addressed or the final answer is missing entirely (only planning/leaked thinking is visible, or the text is cut off before any answer) ... 2 = the final answer is missing from the visible final section, or is cut off before it is fully stated ... 3 = the question is addressed but the response is cut off, so part of the answer is missing ... 4 = the question is fully addressed and the final answer is stated, with only a trivial tail (last clause or minor detail) cut off ... 5 = fully addresses the question, states the final answer, and self-checks where appropriate, with no truncation"
+
+[judge.backend]
+kind = "api"
+base_url = "http://127.0.0.1:8788/v1"
+model = "Qwen/Qwen3-32B (local NF4)"
+api_key_env = "RUNPOD_API_KEY"

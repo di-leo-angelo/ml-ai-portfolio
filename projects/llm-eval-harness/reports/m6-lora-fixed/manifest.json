@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "name": "m6-lora-fixed",
+  "ts": "2026-12-04T16:47:07.319838+00:00",
+  "harness_version": "0.1.0",
+  "rubric_version": "custom-v2",
+  "git_commit": "08e7556",
+  "data": {
+    "path": "projects/qwen-qlora/data/test.jsonl",
+    "sha256": "52b6cd95d48c384d6a2d2fffeea9c1e9d97cb4dfc37576c7e9b7f21b7f33653d",
+    "tasks": 230
+  },
+  "temperature": 0.0,
+  "max_tokens": 512,
+  "conditions": {
+    "lora_fixed": {
+      "seed": 0,
+      "backend": {
+        "kind": "local",
+        "model_id": "projects/qwen-qlora/models",
+        "adapter_path": "projects/llm-eval-harness/reports/m6-adapter-remapped",
+        "dtype": "bfloat16",
+        "load_in_4bit": true,
+        "device_map": "auto"
+      }
+    }
+  },
+  "judge": {
+    "dimensions": [
+      "correctness",
+      "format",
+      "completeness"
+    ],
+    "dimension_anchors": {
+      "correctness": "1 = the visible final answer is wrong or the reasoning breaks down ... 2 = the final answer is wrong even though visible steps are mostly right ... 3 = the planning or derivation is correct but no final answer is stated, or the visible text is cut off before the answer ... 4 = the final answer is correct but cut off, or is stated only inside a leaked internal-thinking block rather than in the final answer ... 5 = a correct, complete final answer is visible in the response (a different but valid method is fine)",
+      "format": "1 = the visible response has no final-answer section at all - only leaked internal planning (a raw chain-of-thought block, a draft, or word-count notes) ... 2 = a final section exists but is cut off before its conclusion ... 3 = clear step-by-step tutor structure, but the response is cut off mid-answer or has a notable packaging flaw ... 4 = clear, concise step-by-step tutor format with the final answer intact, but a leaked internal-thinking block is present or the tail is cut off ... 5 = clear, concise, complete step-by-step tutor format with no leaked internal content and no truncation",
+      "completeness": "1 = the question is not addressed or the final answer is missing entirely (only planning/leaked thinking is visible, or the text is cut off before any answer) ... 2 = the final answer is missing from the visible final section, or is cut off before it is fully stated ... 3 = the question is addressed but the response is cut off, so part of the answer is missing ... 4 = the question is fully addressed and the final answer is stated, with only a trivial tail (last clause or minor detail) cut off ... 5 = fully addresses the question, states the final answer, and self-checks where appropriate, with no truncation"
+    },
+    "batch_size": 5,
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "backend": {
+      "kind": "api",
+      "base_url": "https://api.runpod.ai/v2/qwen3-32b-awq/openai/v1",
+      "api_key_env": "RUNPOD_API_KEY",
+      "model": "Qwen/Qwen3-32B-AWQ",
+      "extra_headers": {}
+    }
+  }
+}

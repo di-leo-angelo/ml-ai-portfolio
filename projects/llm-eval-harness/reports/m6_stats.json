@@ -1,0 +1,488 @@
+{
+  "repro": {
+    "output_agreement_lora": {
+      "pairs": 229,
+      "exact_equal": 42,
+      "normalized_equal": 43,
+      "mean_similarity": 0.6533960767065263,
+      "min_similarity": 0.05810108644307983,
+      "below_0.9": 149
+    },
+    "output_agreement_base_25": {
+      "pairs": 15,
+      "exact_equal": 5,
+      "normalized_equal": 5,
+      "mean_similarity": 0.7585360559027866,
+      "min_similarity": 0.18801353310778154,
+      "below_0.9": 9
+    },
+    "p1_style_lora": {
+      "rows": 230,
+      "math": 115,
+      "passed": 51,
+      "pass_rate_p1_style": 0.4434782608695652,
+      "word_cap": 0.9217391304347826,
+      "word_cap_n": 212
+    },
+    "p1_style_base": {
+      "rows": 230,
+      "math": 115,
+      "passed": 51,
+      "pass_rate_p1_style": 0.4434782608695652,
+      "word_cap": 0.9217391304347826,
+      "word_cap_n": 212
+    },
+    "p1_style_published": {
+      "pass_rate": "52/115 = 0.4522",
+      "word_cap": "212/230 = 0.9217 (92%)"
+    },
+    "judge_means_lora": {
+      "correctness": {
+        "mean": 4.708695652173913,
+        "ci": [
+          4.6347826086956525,
+          4.778260869565218
+        ],
+        "n": 230
+      },
+      "format": {
+        "mean": 4.491304347826087,
+        "ci": [
+          4.386956521739131,
+          4.591304347826087
+        ],
+        "n": 230
+      },
+      "completeness": {
+        "mean": 4.421739130434783,
+        "ci": [
+          4.308695652173913,
+          4.530434782608696
+        ],
+        "n": 230
+      }
+    },
+    "judge_means_base": {
+      "correctness": {
+        "mean": 4.678260869565217,
+        "ci": [
+          4.595652173913043,
+          4.756521739130434
+        ],
+        "n": 230
+      },
+      "format": {
+        "mean": 4.456521739130435,
+        "ci": [
+          4.343478260869565,
+          4.565217391304348
+        ],
+        "n": 230
+      },
+      "completeness": {
+        "mean": 4.386956521739131,
+        "ci": [
+          4.265217391304348,
+          4.500108695652172
+        ],
+        "n": 230
+      }
+    },
+    "judge_means_pooled": {
+      "correctness": {
+        "mean": 4.693478260869565,
+        "ci": [
+          4.636956521739131,
+          4.747826086956522
+        ],
+        "n": 460
+      },
+      "format": {
+        "mean": 4.473913043478261,
+        "ci": [
+          4.395652173913043,
+          4.55
+        ],
+        "n": 460
+      },
+      "completeness": {
+        "mean": 4.404347826086957,
+        "ci": [
+          4.321739130434783,
+          4.484782608695652
+        ],
+        "n": 460
+      }
+    },
+    "lora_vs_base_identity_fresh": {
+      "pairs": 230,
+      "identical": 230
+    },
+    "lora_vs_base_identity_p1_own_data": {
+      "pairs": 25,
+      "identical": 25
+    },
+    "judge_reference_imported_p1_v2": {
+      "lora": {
+        "correctness": {
+          "mean": 4.591304347826087,
+          "ci": [
+            4.495652173913044,
+            4.682608695652174
+          ],
+          "n": 230
+        },
+        "format": {
+          "mean": 4.334782608695652,
+          "ci": [
+            4.21304347826087,
+            4.452173913043478
+          ],
+          "n": 230
+        },
+        "completeness": {
+          "mean": 4.104347826086957,
+          "ci": [
+            3.9434782608695653,
+            4.260869565217392
+          ],
+          "n": 230
+        }
+      },
+      "pooled": {
+        "correctness": {
+          "mean": 4.607843137254902,
+          "ci": [
+            4.52156862745098,
+            4.694117647058824
+          ],
+          "n": 255
+        },
+        "format": {
+          "mean": 4.352941176470588,
+          "ci": [
+            4.243137254901961,
+            4.466666666666667
+          ],
+          "n": 255
+        },
+        "completeness": {
+          "mean": 4.12156862745098,
+          "ci": [
+            3.9686274509803923,
+            4.270588235294118
+          ],
+          "n": 255
+        }
+      },
+      "n_rows": 255
+    },
+    "mcnemar_25_pairs": {
+      "n_pairs": 14,
+      "b": 0,
+      "c": 0,
+      "discordant": 0,
+      "diff": null,
+      "p": 1.0,
+      "ci": null,
+      "note": "no discordant pairs"
+    },
+    "mcnemar_230_pairs": {
+      "n_pairs": 102,
+      "b": 0,
+      "c": 0,
+      "discordant": 0,
+      "diff": null,
+      "p": 1.0,
+      "ci": null,
+      "note": "no discordant pairs"
+    },
+    "mcnemar_25_pairs_p1_reference": {
+      "n_pairs": 11,
+      "b": 0,
+      "c": 0,
+      "discordant": 0,
+      "diff": null,
+      "p": 1.0,
+      "ci": null,
+      "note": "no discordant pairs"
+    }
+  },
+  "seeds": {
+    "per_seed": {
+      "seed_1": {
+        "p1_style_lora": {
+          "rows": 230,
+          "math": 115,
+          "passed": 41,
+          "pass_rate_p1_style": 0.3565217391304348,
+          "word_cap": 0.9304347826086956,
+          "word_cap_n": 214
+        },
+        "judge_means_lora": {
+          "correctness": {
+            "mean": 4.769565217391304,
+            "ci": [
+              4.7043478260869565,
+              4.8304347826086955
+            ],
+            "n": 230
+          },
+          "format": {
+            "mean": 4.473913043478261,
+            "ci": [
+              4.3652173913043475,
+              4.578260869565217
+            ],
+            "n": 230
+          },
+          "completeness": {
+            "mean": 4.452173913043478,
+            "ci": [
+              4.343478260869565,
+              4.556521739130435
+            ],
+            "n": 230
+          }
+        },
+        "mcnemar_25_pairs": {
+          "n_pairs": 14,
+          "b": 0,
+          "c": 0,
+          "discordant": 0,
+          "diff": null,
+          "p": 1.0,
+          "ci": null,
+          "note": "no discordant pairs"
+        },
+        "n_lora_rows": 230
+      },
+      "seed_2": {
+        "p1_style_lora": {
+          "rows": 230,
+          "math": 115,
+          "passed": 49,
+          "pass_rate_p1_style": 0.4260869565217391,
+          "word_cap": 0.9043478260869565,
+          "word_cap_n": 208
+        },
+        "judge_means_lora": {
+          "correctness": {
+            "mean": 4.7,
+            "ci": [
+              4.626086956521739,
+              4.769565217391304
+            ],
+            "n": 230
+          },
+          "format": {
+            "mean": 4.369565217391305,
+            "ci": [
+              4.260869565217392,
+              4.478260869565218
+            ],
+            "n": 230
+          },
+          "completeness": {
+            "mean": 4.321739130434783,
+            "ci": [
+              4.2043478260869565,
+              4.434782608695652
+            ],
+            "n": 230
+          }
+        },
+        "mcnemar_25_pairs": {
+          "n_pairs": 14,
+          "b": 0,
+          "c": 0,
+          "discordant": 0,
+          "diff": null,
+          "p": 1.0,
+          "ci": null,
+          "note": "no discordant pairs"
+        },
+        "n_lora_rows": 230
+      },
+      "seed_3": {
+        "p1_style_lora": {
+          "rows": 230,
+          "math": 115,
+          "passed": 51,
+          "pass_rate_p1_style": 0.4434782608695652,
+          "word_cap": 0.9391304347826087,
+          "word_cap_n": 216
+        },
+        "judge_means_lora": {
+          "correctness": {
+            "mean": 4.7043478260869565,
+            "ci": [
+              4.6347826086956525,
+              4.769565217391304
+            ],
+            "n": 230
+          },
+          "format": {
+            "mean": 4.291304347826087,
+            "ci": [
+              4.173913043478261,
+              4.404347826086957
+            ],
+            "n": 230
+          },
+          "completeness": {
+            "mean": 4.265217391304348,
+            "ci": [
+              4.147826086956521,
+              4.378260869565217
+            ],
+            "n": 230
+          }
+        },
+        "mcnemar_25_pairs": {
+          "n_pairs": 14,
+          "b": 0,
+          "c": 0,
+          "discordant": 0,
+          "diff": null,
+          "p": 1.0,
+          "ci": null,
+          "note": "no discordant pairs"
+        },
+        "n_lora_rows": 230
+      }
+    },
+    "cross_seed": {
+      "lora_rows": 230,
+      "all3_identical": 0,
+      "exactly2_identical": 0,
+      "all3_different": 230,
+      "exact_match_flips_across_seeds": 41,
+      "lora_vs_base_identity": {
+        "seed_1": {
+          "pairs": 230,
+          "identical": 230
+        },
+        "seed_2": {
+          "pairs": 230,
+          "identical": 230
+        },
+        "seed_3": {
+          "pairs": 230,
+          "identical": 230
+        }
+      }
+    }
+  },
+  "lora_fixed": {
+    "p1_style": {
+      "rows": 230,
+      "math": 115,
+      "passed": 71,
+      "pass_rate_p1_style": 0.6173913043478261,
+      "word_cap": 0.9739130434782609,
+      "word_cap_n": 224
+    },
+    "judge_means": {
+      "correctness": {
+        "mean": 4.869565217391305,
+        "ci": [
+          4.8130434782608695,
+          4.921739130434783
+        ],
+        "n": 230
+      },
+      "format": {
+        "mean": 4.765217391304348,
+        "ci": [
+          4.678260869565217,
+          4.843478260869565
+        ],
+        "n": 230
+      },
+      "completeness": {
+        "mean": 4.739130434782608,
+        "ci": [
+          4.647826086956521,
+          4.817391304347826
+        ],
+        "n": 230
+      }
+    },
+    "vs_repro_base": {
+      "pairs": 230,
+      "outputs_differing": 230,
+      "note": "repro base == repro lora byte-for-byte (no-op adapter); a differing output is direct evidence the remapped adapter is applied"
+    },
+    "mcnemar_230_pairs_vs_base": {
+      "n_pairs": 101,
+      "b": 30,
+      "c": 11,
+      "discordant": 41,
+      "diff": 0.4634146341463415,
+      "p": 0.00432400493446039,
+      "ci": [
+        0.14111058946783572,
+        0.7155739933182574
+      ],
+      "note": null
+    }
+  },
+  "judge_bridge": {
+    "api_rows": 255,
+    "local_rows": 255,
+    "joined": 255,
+    "per_dim": {
+      "correctness": {
+        "n": 255,
+        "api_mean": 4.607843137254902,
+        "local_mean": 4.643137254901961,
+        "delta_local_minus_api": 0.035294117647059586,
+        "spearman": 0.578804965343997
+      },
+      "format": {
+        "n": 255,
+        "api_mean": 4.352941176470588,
+        "local_mean": 4.376470588235295,
+        "delta_local_minus_api": 0.023529411764706687,
+        "spearman": 0.6972370240052775
+      },
+      "completeness": {
+        "n": 255,
+        "api_mean": 4.12156862745098,
+        "local_mean": 4.32156862745098,
+        "delta_local_minus_api": 0.20000000000000018,
+        "spearman": 0.7115889955520008
+      }
+    },
+    "note": "same 255 generations, same rubric custom-v2, same prompt; only the judge deployment differs (RunPod endpoint vs local NF4 on the 3090). Quantifies - instead of assuming - the local-vs-API offset quoted in the report."
+  },
+  "calibration_v2": {
+    "joined": 120,
+    "dimensions": {
+      "completeness": {
+        "spearman": 0.3812,
+        "bias_mean": -0.1
+      },
+      "correctness": {
+        "spearman": 0.4593,
+        "bias_mean": 0.0333
+      },
+      "format": {
+        "spearman": 0.5362,
+        "bias_mean": 0.95
+      }
+    }
+  },
+  "cost": {
+    "gpu_usd": 0.0,
+    "gpu_note": "local RTX 3090 (owned), no rental",
+    "gpu_seconds": 87893.9,
+    "gpu_hours": 24.41,
+    "judge_usd": 0.0,
+    "judge_note": "all fresh judging ran locally on the same 3090 (2026-12-05, after the RunPod endpoint returned 402 insufficient balance); the only paid judge rows are the archived API stores: repro 459 (judge_scores.api.jsonl) + seeds partial 315 (judge_scores.api-partial.jsonl)",
+    "judge_rows_local": 2325,
+    "judge_rows_api_archived": 774,
+    "generations_total": 2070
+  }
+}

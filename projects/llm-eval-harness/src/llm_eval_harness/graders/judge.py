@@ -295,10 +295,15 @@ def judge_pending(
     batches = [
         todo[i : i + judge.batch_size] for i in range(0, len(todo), judge.batch_size)
     ]
+    skipped = len(generations) - len(todo)
+    note = (
+        f" (limit {limit})"
+        if limit > 0
+        else (f" (skipping {skipped} already judged)" if skipped else "")
+    )
     print(
         f"judging {len(todo)} samples in {len(batches)} batches of "
-        f"{judge.batch_size} (skipping {len(generations) - len(todo)} "
-        "already judged)"
+        f"{judge.batch_size}{note}"
     )
     judged = parse_failed = batch_failed = 0
     for batch_index, batch in enumerate(batches, 1):

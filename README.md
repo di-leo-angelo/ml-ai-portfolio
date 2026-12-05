@@ -27,12 +27,50 @@ problem framing, data preparation, modeling, evaluation, and conclusions.
 │   └── telco-churn/        # Data, source, reports, and project-local tests
 ├── src/ml_ai_portfolio/    # Shared package code
 ├── tests/                  # Shared package tests
+├── tools/                  # Cross-project ops (fast_hf_download.py)
 └── pyproject.toml          # Dependencies and tool configuration
 ```
 
 Each finished project should include its own README with the question being
 answered, dataset source, methodology, results, limitations, and instructions
 for reproducing the work.
+
+## Model downloads (all projects)
+
+`tools/fast_hf_download.py` is the repo's resilient Hugging Face downloader -
+use it for any model weights instead of `hf download` / `snapshot_download` /
+`huggingface-cli`. Model directories stay gitignored per project (e.g.
+`projects/qwen-qlora/.gitignore` ignores `/models/`); only this tool is
+committed.
+
+Why a custom tool (measured on this connection while pulling
+Qwen/Qwen3-32B, 65 GB, on a ~41 MB/s line): parallel connections are
+penalized per IP (12 parallel requests -> 3.5 MB/s total or HTTP 429),
+held connections get pinned to ~1-3 MB/s, fresh connections re-sample edge
+capacity (2.6 / 10.7 / 39.8 MB/s), and HF CDN signed URLs expire after
+~1 h. The tool therefore downloads one file at a time over short-lived
+(45 s) single streams that resume via Range, refreshes signed URLs
+proactively and on 401/403, force-recycles hung sockets (30 s read
+deadline), stalls the download for a cooldown when the rate sags below
+3 MB/s, and verifies every file size against the repo metadata at the end.
+
+```bash
+# download (resume-safe: complete files are skipped, partials resume via Range)
+uv run python tools/fast_hf_download.py \
+    --repo Qwen/Qwen3-32B \
+    --dest projects/qwen-qlora/models/Qwen3-32B \
+    --env-file projects/qwen-qlora/.env
+
+# check progress without downloading
+uv run python tools/fast_hf_download.py \
+    --repo Qwen/Qwen3-32B --dest projects/qwen-qlora/models/Qwen3-32B --status
+```
+
+A singleton lock (broken when stale or when the recorded PID is dead) makes
+it safe to supervise: an external watchdog can restart the process at any
+time without double-writer corruption. Live status is written to
+`<dest>/.fast_hf_download.json` (bytes done/expected, current file, rate,
+`last_activity`, `complete`).
 
 ## Getting started
 

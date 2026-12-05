@@ -105,7 +105,16 @@ class LocalHFBackend:
                 generate_kwargs["do_sample"] = True
                 generate_kwargs["temperature"] = job.temperature
                 if job.seed:
-                    generate_kwargs["seed"] = job.seed
+                    # Re-seed torch's global RNG per row before sampling.
+                    # `generate(seed=...)` is rejected by current
+                    # transformers (unused model_kwargs validation), and
+                    # per-row seeding keeps each (task, seed) deterministic
+                    # and resumable regardless of row order or restarts.
+                    # Seed 0 (or greedy) never touches the RNG: the
+                    # repro path stays byte-identical to unseeded greedy.
+                    torch.manual_seed(job.seed)
+                    if torch.cuda.is_available():
+                        torch.cuda.manual_seed_all(job.seed)
             output_ids = self._model.generate(**inputs, **generate_kwargs)
         wall_s = time.monotonic() - started
         if torch.cuda.is_available():

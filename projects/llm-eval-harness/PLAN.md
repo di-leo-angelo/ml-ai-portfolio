@@ -765,6 +765,73 @@ dimensions stay `check = false` in both gate configs (report-only per
 the verdict above); the config headers now cite the verdict instead of
 "pending".
 
+**Status (2026-12-05, M6):** M6 complete - full plan done. Ran on the
+local RTX 3090 at $0 (user overrode the "rented GPU" placeholder,
+2026-12-03). Two runs under the exact P1 judge endpoint/rubric
+`custom-v2`: (a) **repro** - P1's exact recipe (greedy, max_tokens 512,
+NF4 4-bit, same adapter) over lora 230 + base 230 (`configs/
+m6_repro.toml`); (b) **seeds** - temp 0.7, seeds 1/2/3, 6 conditions x
+230 = 1,380 rows (`configs/m6_seeds.toml`). One backend fix rode the
+commit: `backends/local.py` re-seeds torch per row for non-zero seeds
+(`generate(seed=...)` is rejected by current transformers as an unused
+model kwarg; seed-0/greedy path untouched). Acceptance met: P1's
+published numbers reproduce from P0 outputs alone - 51/115 vs 52/115
+exact (all-math style; −1 row, every flip reconciled: 42/230 lora
+outputs byte-identical, the rest near-tie token flips from the different
+GPU/CUDA stack; fresh base on the 25-set 14/15 vs P1's 13/15), 212/230
+word cap and 19.3 GB peak VRAM exact, v2 judge means 4.620/4.332/4.170
+vs the 4.61/4.35/4.12 like-for-like reference (imported P1 outputs, v2).
+New numbers in `reports/m6-final-report.md` + `m6_stats.json`:
+bootstrap CIs, exact McNemar (25- and 230-pair - degenerate 0/0
+discordant *because of the finding below*, reported as such), seed
+variance (pass rate 41/49/51 per seed, ±10 rows on the 115-row math
+set), the M4 v2 calibration appendix (correctness ρ 0.4593 / format
+0.5362 (bias +0.95) / completeness 0.3812; all report-only), and the
+cost block ($0 GPU + $0 judge - everything on the local 3090; the only
+paid judge rows are the archived pre-402 API stores, 459 + 315 rows). **Finding -
+the committed P1 LoRA adapter is a silent no-op at inference:** P1's
+own committed lora vs base outputs are byte-identical 25/25 on the
+comparison set; PEFT 0.21.2 + transformers 5.19.0 load
+`AutoModelForCausalLM` as `Qwen3_5ForCausalLM` (LLM flattened at
+`model.layers`), so the adapter's `model.language_model.layers` keys
+match nothing (992 "missing adapter keys" UserWarning, zero
+initialized `lora_B` → delta exactly 0). The adapter file is intact; a
+key-remapped copy (`reports/m6-adapter-remapped/`, reproducible via
+`tools/p1_adapter_remap.py`) loads clean and demonstrably changes
+outputs (A/B: base vs remapped differ on both test prompts, and the
+remapped output shows the trained tutor voice). Consequence: P1's
+52/115 + base-vs-LoRA comparison describe the base model / a
+self-comparison. **Follow-up executed 2026-12-05 (owner green light):**
+the key-remapped adapter was re-evaluated on the same 230 tasks under
+P1's exact greedy recipe (`configs/m6_lora_fixed.toml`, condition
+`lora_fixed`, `reports/m6-lora-fixed/`): **71/115 (61.7 %) exact
+match vs the base's 51/115 (44.3 %)** - answered style 71/105 vs 51/105,
+word cap 224/230 (97.4 %) vs 212/230, step-structure 75 % vs 30 %,
+230/230 outputs differing from base; McNemar on the 101 both-answered
+pairs: 30+ / 11- discordant, difference +0.463, **p = 0.0043** (95 % CI
+[0.14, 0.72]) - the first non-degenerate base-vs-adapter measurement in
+the project. The fine-tune is real and significantly better than the
+base; P1's published numbers were the base with the adapter off.
+**Judge deployment:** the RunPod `Qwen/Qwen3-32B-AWQ` endpoint returned
+402 "Insufficient Balance" 2026-12-05 (no top-up); all fresh judging
+moved local - Qwen3-32B NF4 (the proven P1 load recipe, 19.3 GB) on the
+same 3090 behind a stdlib OpenAI-compatible server
+(`tools/local_judge_server.py`, `--port 8788` - 8787 was occupied by an
+unrelated local process on the dev machine) that the existing
+`openai_compat` judge backend talks to with **zero harness code changes**
+(per-run `*_localjudge.toml` configs: localhost, batch 2, greedy,
+rubric `custom-v2` verbatim, rows labelled `model = "Qwen/Qwen3-32B
+(local NF4)"` so they can never be conflated with API rows). The 255
+imported-P1 rows of `qwen-qlora-dogfood-v2` were re-judged locally into
+`qwen-qlora-dogfood-v2-local` as a bridge: the local-vs-API offset is
+measured per dimension on those 255 shared rows (offsets in
+`m6_stats.json -> judge_bridge`), not assumed. Archived API stores
+(`judge_scores.api.jsonl` 459 rows, `judge_scores.api-partial.jsonl`
+315 rows) are never mixed with local rows. Total fresh eval cost:
+**$0 GPU + $0 judge** (local 3090 for both). README + this section
+committed; the section 13 outline gains the finding as item (8) and the
+redo result in the same item.
+
 ## 11. Risks & mitigations
 
 | Risk | Mitigation |
@@ -811,5 +878,18 @@ one by one (the original human-label design, and why it changed) — κ, bias,
 and which dimensions earned the gate; (4) bootstrap CIs and exact McNemar
 instead of "it's 3 points higher";
 (5) seed variance and what greedy decoding hides; (6) the CI gate that failed
-a run (or will, eventually — honesty clause); (7) cost: a full 230-task eval
-for ~$X. Repro box + link to the repo.
+a run (or will, eventually - honesty clause); (7) cost: a full 230-task eval, generation and judging both local,
+for $0 (the only money ever spent was the archived pre-402 API judge
+rows); (8) the reproduction that found the bug the previous project
+couldn't: re-running P1's published eval byte-for-byte reproduced its
+numbers - and exposed that its LoRA adapter had never actually been
+applied (PEFT key-namespace mismatch across a transformers upgrade; the
+"base vs LoRA" comparison was a self-comparison; the fix is a key
+remap that changes the outputs and restores the trained voice). The
+harness didn't cause it and couldn't have caught it by design - it
+caught it by *reproducing*. And the punchline: re-evaluating with the
+adapter actually applied - same tasks, same greedy recipe - gives
+71/115 vs the base's 51/115, McNemar p = 0.0043 (30+ / 11- discordant,
+95 % CI [0.14, 0.72]), step-structure 30 % -> 75 %: the fine-tune was
+genuinely good; P1 just never had it switched on. Repro box + link to
+the repo.

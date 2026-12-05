@@ -1,0 +1,61 @@
+# M6 follow-up: first ACTUALLY-APPLIED evaluation of the P1 LoRA fine-tune.
+#
+# Context (reports/m6-final-report.md section 3): the committed P1 adapter
+# was silently a no-op at inference (PEFT key-namespace mismatch - the
+# adapter's `model.language_model.layers.N` keys match nothing in the
+# current stack's flattened `model.layers.N` tree, so lora_B stayed
+# zero-initialized and the delta was exactly 0). Every "lora" row in P1's
+# original run and in the m6-repro / m6-seeds runs is therefore a
+# base-model output.
+#
+# This run evaluates the key-remapped adapter
+# (reports/m6-adapter-remapped/, reproducible from P1's untouched
+# artifacts/ via tools/p1_adapter_remap.py) on the same 230-task test set,
+# P1's exact recipe: greedy (temperature 0.0 -> do_sample=False),
+# max_tokens 512, NF4 4-bit. Single condition - the base rows already exist
+# in reports/m6-repro (and are byte-identical to its lora rows).
+#
+# The comparison target is the m6-repro base/lora rows (51/115 exact,
+# 212/230 under word cap, judge 4.620/4.332/4.170 under custom-v2).
+#
+# Run from the repo root:
+#   python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
+#   python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
+#   python -m llm_eval_harness judge    --config projects/llm-eval-harness/configs/m6_lora_fixed.toml --env-file projects/qwen-qlora/.env --concurrency 4
+#
+# Judge: same Qwen3-32B-AWQ endpoint and rubric v2 anchors as m6-repro,
+# so the numbers are like-for-like with the reproduction run.
+
+name = "m6-lora-fixed"
+data = "projects/qwen-qlora/data/test.jsonl"
+temperature = 0.0
+max_tokens = 512
+output_dir = "projects/llm-eval-harness/reports/m6-lora-fixed"
+
+[conditions.lora_fixed]
+seed = 0
+
+[conditions.lora_fixed.backend]
+kind = "local"
+model_id = "projects/qwen-qlora/models"
+adapter_path = "projects/llm-eval-harness/reports/m6-adapter-remapped"
+dtype = "bfloat16"
+load_in_4bit = true
+device_map = "auto"
+
+[judge]
+batch_size = 5
+temperature = 0.0
+max_tokens = 1024
+rubric_version = "custom-v2"
+
+[judge.dimensions]
+correctness = "1 = the visible final answer is wrong or the reasoning breaks down ... 2 = the final answer is wrong even though visible steps are mostly right ... 3 = the planning or derivation is correct but no final answer is stated, or the visible text is cut off before the answer ... 4 = the final answer is correct but cut off, or is stated only inside a leaked internal-thinking block rather than in the final answer ... 5 = a correct, complete final answer is visible in the response (a different but valid method is fine)"
+format = "1 = the visible response has no final-answer section at all - only leaked internal planning (a raw chain-of-thought block, a draft, or word-count notes) ... 2 = a final section exists but is cut off before its conclusion ... 3 = clear step-by-step tutor structure, but the response is cut off mid-answer or has a notable packaging flaw ... 4 = clear, concise step-by-step tutor format with the final answer intact, but a leaked internal-thinking block is present or the tail is cut off ... 5 = clear, concise, complete step-by-step tutor format with no leaked internal content and no truncation"
+completeness = "1 = the question is not addressed or the final answer is missing entirely (only planning/leaked thinking is visible, or the text is cut off before any answer) ... 2 = the final answer is missing from the visible final section, or is cut off before it is fully stated ... 3 = the question is addressed but the response is cut off, so part of the answer is missing ... 4 = the question is fully addressed and the final answer is stated, with only a trivial tail (last clause or minor detail) cut off ... 5 = fully addresses the question, states the final answer, and self-checks where appropriate, with no truncation"
+
+[judge.backend]
+kind = "api"
+base_url = "https://api.runpod.ai/v2/qwen3-32b-awq/openai/v1"
+model = "Qwen/Qwen3-32B-AWQ"
+api_key_env = "RUNPOD_API_KEY"

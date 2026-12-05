@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-24T22:43:33.641309+00:00",
+  "run_id": "qwen-qlora-dogfood",
+  "baseline_run_id": "qwen-qlora-dogfood",
+  "passed": true,
+  "exit_code": 0,
+  "warnings": [],
+  "errors": [],
+  "metrics": [
+    {
+      "name": "exact_match.pass_rate",
+      "checked": true,
+      "thresholds": {
+        "min_delta": -0.02,
+        "ci_low_min": 0.3
+      },
+      "value": 0.560345,
+      "baseline": 0.560345,
+      "delta": 0.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "name": "format.word_count.p95",
+      "checked": true,
+      "thresholds": {
+        "max_delta": 50
+      },
+      "value": 356.0,
+      "baseline": 356.0,
+      "delta": 0.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "name": "judge.completeness.mean",
+      "checked": false,
+      "thresholds": {
+        "check": false
+      },
+      "value": 4.733333,
+      "baseline": 4.733333,
+      "delta": 0.0,
+      "passed": null
+    },
+    {
+      "name": "judge.correctness.mean",
+      "checked": false,
+      "thresholds": {
+        "check": false,
+        "min_delta": 0.0
+      },
+      "value": 4.854902,
+      "baseline": 4.854902,
+      "delta": 0.0,
+      "passed": null
+    },
+    {
+      "name": "judge.format.mean",
+      "checked": false,
+      "thresholds": {
+        "check": false
+      },
+      "value": 4.635294,
+      "baseline": 4.635294,
+      "delta": 0.0,
+      "passed": null
+    }
+  ],
+  "guards": {
+    "judge_coverage_min": {
+      "threshold": 0.95,
+      "value": 1.0,
+      "passed": true
+    }
+  }
+}
