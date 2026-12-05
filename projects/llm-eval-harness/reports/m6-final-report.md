@@ -171,6 +171,10 @@ P1's `artifacts/` are untouched):
    `74dd40e` + `5065e06`). The original no-op-able adapter is preserved at tag
    `v1-original-namespace` (commit `f389d45`), which §10 fetches for the as-is
    P1 recipe (`uv run hf download … --revision v1-original-namespace`).
+   We apologize to anyone who downloaded between 2026-10-29 and 2026-12-05:
+   the published adapter in that window was accidentally inert — effectively
+   the base model itself, without the fine-tune. `main` has carried the
+   working adapter since 2026-12-05; please re-download.
 
 ## 4. Seed variance (temp 0.7, seeds 1/2/3, 6 conditions × 230 = 1,380 rows)
 

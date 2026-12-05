@@ -126,7 +126,10 @@ adapter + tokenizer), so it can be downloaded instead of retrained.
 > loads: **71/115 (61.7 %) exact match vs 51/115 base** (McNemar
 > p = 0.0043) on the same 230-task test set. The original adapter is
 > preserved at tag `v1-original-namespace` for as-is reproduction of the
-> 2026-10-28/29 run.
+> 2026-10-28/29 run. Apologies for the inconvenience: between the
+> original upload (2026-10-29) and 2026-12-05 the published adapter was
+> accidentally inert - effectively the base model itself, without the
+> fine-tune. If you used it in that window, re-download from `main`.
 
 ## Results
 
