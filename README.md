@@ -12,7 +12,7 @@ problem framing, data preparation, modeling, evaluation, and conclusions.
 | [CIFAR-10 CNN](projects/cifar10-cnn/) | Image classification | 89.0% test accuracy, LR scheduling + early stopping, CPU-only training | Implemented |
 | [BERT Sentiment (SST-2)](projects/bert-sentiment/) | NLP / fine-tuning | BERT-base 92.4% vs DistilBERT 90.1% dev accuracy, published to the Hugging Face Hub | Implemented |
 | [Qwen3 QLoRA Tutor](projects/qwen-qlora/) | LLM fine-tuning (QLoRA) | Qwen3.8-27B 4-bit NF4 + LoRA on a rented 4090/5090, tone-focused synthetic Q&A dataset; LoRA adapter published to the HF Hub | Complete (trained, evaluated, results published) |
-| [LLM Eval Harness](projects/llm-eval-harness/) | LLM evaluation framework | Open-source, dep-light eval harness: multi-backend generation, deterministic graders + LLM-as-judge, resume-safe stores, statistics, CI gate | In progress (M2/6: graders + judge port-validated against the QLoRA project) |
+| [LLM Eval Harness](projects/llm-eval-harness/) | LLM evaluation framework | Open-source, dep-light eval harness: multi-backend generation, deterministic graders + LLM-as-judge, resume-safe stores, statistics, CI gate; M6 reproduction caught the QLoRA project's no-op adapter (fixed adapter 71/115 vs 51/115, McNemar p = 0.0043), full eval at $0 | Complete (M6/6; release tag v0.1-m6) |
 
 ## Repository structure
 

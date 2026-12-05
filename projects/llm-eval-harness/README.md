@@ -36,6 +36,9 @@ rubric `custom-v2`) and the `eval-gate` Actions job; no judge dimension
 is gate-worthy (all report-only), so the deterministic exact-match
 signal is the enforced CI floor; M2 accepted with one documented
 exception.**
+
+Blog post #1 (the M6 deliverable, PLAN section 13):
+[An eval harness I trust before I train one more model](blog/2026-12-05-an-eval-harness-i-trust-before-i-train-one-more-model.md).
 M0-M4 shipped: run config + task specs; `local` HF / `api` / `runpod`
 backends with resume-safe generation; the deterministic graders and the
 LLM-as-judge ported from P1's frozen eval scripts (config-extensible
