@@ -117,6 +117,17 @@ model is never modified. It is published at
 <https://huggingface.co/di-leo-angelo/qwen3.8-27b-qlora-tutor> (499 MB
 adapter + tokenizer), so it can be downloaded instead of retrained.
 
+> **Post-hoc note (2026-12-05, llm-eval-harness M6):** the originally
+> published adapter silently no-oped at load time - a PEFT key-namespace
+> mismatch left every LoRA delta at zero, so the "base vs LoRA" numbers
+> above are base-model numbers (see
+> `projects/llm-eval-harness/reports/m6-final-report.md`, section 3). The
+> repo's `main` branch now serves the key-remapped adapter that actually
+> loads: **71/115 (61.7 %) exact match vs 51/115 base** (McNemar
+> p = 0.0043) on the same 230-task test set. The original adapter is
+> preserved at tag `v1-original-namespace` for as-is reproduction of the
+> 2026-10-28/29 run.
+
 ## Results
 
 Measured from the 2026-10-28/29 run (training: 48 GB 4090; inference eval:
@@ -200,7 +211,8 @@ cd projects/qwen-qlora
 python src/qwen_qlora/train.py --model-name models
 #   (already trained? download the published adapter from
 #    https://huggingface.co/di-leo-angelo/qwen3.8-27b-qlora-tutor
-#    into artifacts/ instead of retraining)
+#    into artifacts/ instead of retraining; main = fixed key-remapped
+#    adapter since 2026-12-05, --revision v1-original-namespace = original)
 
 # Test-set eval (GPU, resume-safe), then grading (CPU)
 python scripts/eval_run.py            # 255 generations: 230 lora + 25 base

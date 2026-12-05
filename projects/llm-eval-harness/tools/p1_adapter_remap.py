@@ -31,6 +31,10 @@ Output: ``projects/llm-eval-harness/reports/m6-adapter-remapped/``
 (gitignored; the weights are ~400 MB and follow P1's convention of not
 committing adapter binaries - this script is the reproducibility path).
 
+If the input is the already-remapped adapter (e.g. the current `main`
+branch of the public HF repo), the tool is a passthrough copy (0 keys
+remapped, 0 dropped) and says so.
+
 CPU-only. Run from anywhere:
 
     python projects/llm-eval-harness/tools/p1_adapter_remap.py
@@ -78,6 +82,13 @@ def main() -> int:
             renamed += 1
         else:
             remapped[key] = value
+
+    if renamed == 0 and dropped == 0:
+        print(
+            "note: 0 keys remapped/dropped - input already in the current "
+            "key layout (passthrough copy; expected when the input is the "
+            "already-remapped adapter published on the HF repo's main)"
+        )
 
     OUT.mkdir(parents=True, exist_ok=True)
     save_file(remapped, OUT / "adapter_model.safetensors", metadata={"format": "pt"})

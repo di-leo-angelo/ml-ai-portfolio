@@ -163,6 +163,14 @@ P1's `artifacts/` are untouched):
    was re-evaluated on the 230-task test set (§5, `configs/m6_lora_fixed.toml`) —
    the first committed measurement of the fine-tune's actual effect. It rides this
    same report/commit as P0 artifacts; P1's files remain untouched.
+5. **Published artifact replaced (2026-12-05, owner green light):** the HF repo
+   `di-leo-angelo/qwen3.8-27b-qlora-tutor` `main` now carries the key-remapped
+   (working) adapter — `adapter_model.safetensors` replaced byte-for-byte
+   (467 MB, sha256 `b5f52a40…`; `adapter_config.json` unchanged — identical
+   JSON, LF vs CRLF only), README gained this post-hoc note (commits
+   `74dd40e` + `5065e06`). The original no-op-able adapter is preserved at tag
+   `v1-original-namespace` (commit `f389d45`), which §10 fetches for the as-is
+   P1 recipe (`uv run hf download … --revision v1-original-namespace`).
 
 ## 4. Seed variance (temp 0.7, seeds 1/2/3, 6 conditions × 230 = 1,380 rows)
 
@@ -334,12 +342,20 @@ uv run python tools/fast_hf_download.py \
     --repo Qwen/Qwen3.8-27B --dest projects/qwen-qlora/models
 #    (P1's original downloader also works: projects/qwen-qlora/scripts/download_model.py)
 
-# 2. P1's published LoRA adapter (499 MB adapter + tokenizer) into the
-#    gitignored artifacts/ dir - public HF repo, from the P1 README;
-#    retraining from the committed recipe is also documented there
-uv run python tools/fast_hf_download.py \
-    --repo di-leo-angelo/qwen3.8-27b-qlora-tutor \
-    --dest projects/qwen-qlora/artifacts
+# 2. P1's LoRA adapter into the gitignored artifacts/ dir - public HF repo.
+#    Strict M6 reproduction = the as-is P1 recipe, whose lora conditions
+#    (repro + seeds) load the ORIGINAL adapter - the one that no-ops on the
+#    current stack (section 3); that is exactly what the repro gate
+#    re-measures. The repo's `main` now serves the fixed, key-remapped
+#    adapter (replaced 2026-12-05, owner green light), so fetch the tagged
+#    original (commit f389d45, preserved as tag v1-original-namespace):
+uv run hf download di-leo-angelo/qwen3.8-27b-qlora-tutor \
+    --revision v1-original-namespace --local-dir projects/qwen-qlora/artifacts
+#    (Retraining from the committed recipe is also documented in the P1
+#    README. If artifacts/ instead holds `main`'s fixed adapter, the remap
+#    below is a passthrough and the repro/seeds lora conditions are no
+#    longer no-ops - that would measure the fixed adapter, not the as-is
+#    P1 run.)
 
 # 3. Judge model Qwen/Qwen3-32B (public, ~66 GB) - the local judge deployment
 uv run python tools/fast_hf_download.py \
@@ -358,10 +374,11 @@ uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/co
 uv run python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_seeds.toml
 uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_seeds.toml
 
-# P1 redo: the committed adapter no-ops at inference (PEFT key-namespace
+# P1 redo: the original adapter no-ops at inference (PEFT key-namespace
 # mismatch, section 3), so first rebuild a working adapter (992 keys
 # remapped, 220 vision keys dropped; ~2 min, CPU-only, output stays in the
-# gitignored reports/m6-adapter-remapped/), then generate with it (~3.1 h GPU)
+# gitignored reports/m6-adapter-remapped/; a passthrough copy if the input
+# is already the fixed adapter), then generate with it (~3.1 h GPU)
 uv run python projects/llm-eval-harness/tools/p1_adapter_remap.py
 uv run python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
 uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_lora_fixed.toml

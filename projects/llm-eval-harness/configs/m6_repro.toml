@@ -7,6 +7,14 @@
 #     custom-v2 anchors the imported P1 generations score 4.61/4.35/4.12
 #     - that v2 triple is the like-for-like target for this run)
 #
+# ADAPTER NOTE (2026-12-05): the lora condition loads the ORIGINAL P1
+# adapter - the one that no-ops on the current stack (reports/m6-final-
+# report.md section 3); that no-op is what the repro gate re-measures.
+# The public HF repo's `main` now serves the fixed, key-remapped adapter,
+# so for a faithful as-is repro download the tagged original:
+#   uv run hf download di-leo-angelo/qwen3.8-27b-qlora-tutor \
+#     --revision v1-original-namespace --local-dir projects/qwen-qlora/artifacts
+#
 # Recipe (mirrors projects/qwen-qlora/scripts/eval_run.py): greedy
 # (temperature 0.0 -> do_sample=False), max_tokens 512, NF4 4-bit base
 # (no double quantization, bf16 compute), the committed LoRA adapter for

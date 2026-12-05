@@ -97,7 +97,7 @@ M4 labeling tooling (`tools/`) are in [PLAN.md](PLAN.md) section 10.
 | `configs/` | run configs (dogfood example + free-endpoint smoke + `dogfood_p1.toml`, the M2 acceptance config + `m6_repro.toml` / `m6_seeds.toml`, the M6 reproduction and seed-variance configs) + example tasks file |
 | `tests/` | CPU-only unit tests (no models, no real network; loopback fake HTTP only) |
 | `data/legacy/` | imported P1 task files (generated, gitignored) |
-| `reports/` | run outputs (gitignored; final reports force-added) - `m6-final-report.md` is the M6 reproduction-gate report incl. the no-op-adapter finding; `m6-adapter-remapped/` is the key-remapped P1 adapter (reproducible from P1's `artifacts/` with `tools/p1_adapter_remap.py`) |
+| `reports/` | run outputs (gitignored; final reports force-added) - `m6-final-report.md` is the M6 reproduction-gate report incl. the no-op-adapter finding; `m6-adapter-remapped/` is the key-remapped P1 adapter (reproducible from P1's `artifacts/` with `tools/p1_adapter_remap.py`; since 2026-12-05 this is the version published on the adapter repo's `main`, original at tag `v1-original-namespace`) |
 
 ## Quickstart (M1)
 

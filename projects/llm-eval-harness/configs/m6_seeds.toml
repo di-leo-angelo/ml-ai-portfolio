@@ -3,6 +3,13 @@
 # distinct seeds, for both lora and base - a new statistic P1 did not
 # publish (P1's eval was greedy and therefore deterministic).
 #
+# ADAPTER NOTE (2026-12-05): the lora conditions load the ORIGINAL P1
+# adapter from projects/qwen-qlora/artifacts - the one that no-ops on the
+# current stack (m6_repro.toml's adapter note; final report section 3).
+# For an as-is seed-variance repro, download the tagged original:
+#   uv run hf download di-leo-angelo/qwen3.8-27b-qlora-tutor \
+#     --revision v1-original-namespace --local-dir projects/qwen-qlora/artifacts
+#
 # The harness local backend treats seed 0 as "no seed" (torch's RNG is
 # never touched - byte-identical to unseeded greedy) and re-seeds torch
 # per row for non-zero seeds, so every (task, condition, seed) is
