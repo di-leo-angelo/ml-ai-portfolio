@@ -318,40 +318,68 @@ CI signal (`gate.py` `judge_coverage_min = 0.95` floor).
 
 ## 10. Reproduce
 
-```powershell
-# from the repo root (C:\Users\Angelo\Documents\GitHub\ml-ai-portfolio)
-$py = C:\Users\Angelo\Documents\GitHub\ml-ai-portfolio\.venv\Scripts\python.exe
+A machine needs: the repo (everything code/data/configs/reference-outputs),
+a CUDA GPU with >= 24 GB VRAM (one model at a time fits: base peak 19.3 GB,
+judge peak 20.9 GB), and ~120 GB of disk for the weights. The exact stack is
+pinned by `uv.lock` (transformers 5.19.0 / peft 0.21.2 / torch 2.14.1+cu130 /
+bitsandbytes 0.50.2).
 
+```bash
+# from the repo root
+uv sync --extra dev
+
+# 1. Base testee model Qwen/Qwen3.8-27B (public, Apache-2.0, ~50 GB)
+#    into the gitignored models/ dir the configs point at
+uv run python tools/fast_hf_download.py \
+    --repo Qwen/Qwen3.8-27B --dest projects/qwen-qlora/models
+#    (P1's original downloader also works: projects/qwen-qlora/scripts/download_model.py)
+
+# 2. P1's published LoRA adapter (499 MB adapter + tokenizer) into the
+#    gitignored artifacts/ dir - public HF repo, from the P1 README;
+#    retraining from the committed recipe is also documented there
+uv run python tools/fast_hf_download.py \
+    --repo di-leo-angelo/qwen3.8-27b-qlora-tutor \
+    --dest projects/qwen-qlora/artifacts
+
+# 3. Judge model Qwen/Qwen3-32B (public, ~66 GB) - the local judge deployment
+uv run python tools/fast_hf_download.py \
+    --repo Qwen/Qwen3-32B --dest projects/qwen-qlora/models/Qwen3-32B
+```
+
+Then, in order (repro and seeds before the redo, because the redo's
+McNemar pairs against the repro base outputs):
+
+```bash
 # repro run (P1's exact recipe; ~2.5 h GPU), then grade
-& $py -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_repro.toml
-& $py -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_repro.toml
+uv run python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_repro.toml
+uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_repro.toml
 
 # seeds run (~14 h GPU), then grade
-& $py -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_seeds.toml
-& $py -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_seeds.toml
+uv run python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_seeds.toml
+uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_seeds.toml
 
-# P1 redo: actually-applied remapped adapter (~3.1 h GPU), then grade
-& $py -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
-& $py -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
+# P1 redo: the committed adapter no-ops at inference (PEFT key-namespace
+# mismatch, section 3), so first rebuild a working adapter (992 keys
+# remapped, 220 vision keys dropped; ~2 min, CPU-only, output stays in the
+# gitignored reports/m6-adapter-remapped/), then generate with it (~3.1 h GPU)
+uv run python projects/llm-eval-harness/tools/p1_adapter_remap.py
+uv run python -m llm_eval_harness generate --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
+uv run python -m llm_eval_harness grade    --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
 
-# local judge (zero harness changes): Qwen3-32B NF4 in
-# projects/qwen-qlora/models/ (gitignored), stdlib server on port 8788
-# (8787 was occupied by an unrelated local process on the dev machine)
-& $py projects/llm-eval-harness/tools/local_judge_server.py --port 8788
-& $py -m llm_eval_harness judge --config projects/llm-eval-harness/configs/dogfood_v2_localjudge.toml
-& $py -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_lora_fixed_localjudge.toml
-& $py -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_repro_localjudge.toml
-& $py -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_seeds_localjudge.toml
+# local judge (zero harness changes): Qwen3-32B NF4 behind a stdlib
+# OpenAI-compatible server; the *_localjudge.toml configs point at 8788
+# (keep the --port in sync with them; the server default port is 8787)
+uv run python projects/llm-eval-harness/tools/local_judge_server.py --port 8788
+uv run python -m llm_eval_harness judge --config projects/llm-eval-harness/configs/dogfood_v2_localjudge.toml
+uv run python -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_lora_fixed_localjudge.toml
+uv run python -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_repro_localjudge.toml
+uv run python -m llm_eval_harness judge --config projects/llm-eval-harness/configs/m6_seeds_localjudge.toml
 
 # final stats (exact-match, McNemar, CIs, bridge offsets, cost) + per-run report
-& $py projects/llm-eval-harness/tools/m6_stats.py
-
-# A/B that isolates the adapter no-op: the committed adapter silently no-ops
-# at inference (PEFT key-namespace mismatch); tools/p1_adapter_remap.py
-# rebuilds a working adapter (992 keys remapped, 220 dropped) which is what
-# configs/m6_lora_fixed.toml loads. The remapped weights stay local
-# (reports/m6-adapter-remapped/, gitignored).
-& $py projects/llm-eval-harness/tools/p1_adapter_remap.py
+uv run python projects/llm-eval-harness/tools/m6_stats.py
+uv run python -m llm_eval_harness report --run projects/llm-eval-harness/reports/m6-repro       --config projects/llm-eval-harness/configs/m6_repro.toml
+uv run python -m llm_eval_harness report --run projects/llm-eval-harness/reports/m6-seeds       --config projects/llm-eval-harness/configs/m6_seeds.toml
+uv run python -m llm_eval_harness report --run projects/llm-eval-harness/reports/m6-lora-fixed  --config projects/llm-eval-harness/configs/m6_lora_fixed.toml
 ```
 
 Artifacts (all force-added; the remapped adapter weights and the model dir
